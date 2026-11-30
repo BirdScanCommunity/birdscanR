@@ -90,10 +90,10 @@ citeDataPackages = function(x, sandbox = FALSE, token = NULL) {
   # References
   # ==============================================================================
   out = data.frame(
-    level  = vapply(cited, function(item) item$level, character(1)),
-    doi    = vapply(cited, function(item) item$record$doi, character(1)),
-    title  = vapply(cited, function(item) item$record$metadata$title %||% NA_character_, character(1)),
-    text   = vapply(cited, function(item) .citationText(item$record), character(1)),
+    level = vapply(cited, function(item) item$level, character(1)),
+    doi = vapply(cited, function(item) item$record$doi, character(1)),
+    title = vapply(cited, function(item) item$record$metadata$title %||% NA_character_, character(1)),
+    text = vapply(cited, function(item) .citationText(item$record), character(1)),
     bibtex = vapply(cited, function(item) .citationBibtex(item$record), character(1)),
     stringsAsFactors = FALSE
   )
