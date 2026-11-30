@@ -250,6 +250,54 @@ values of the template):
     # contributors, the year of creation and the title.
     bibliographicCitation:
 
+Instead of the example values, you can have the template filled in with
+what can be derived from your data: the campaign ID (with the country
+code you give), the title and description (site name and period of the
+echo data) and the owner (the customer of the site). The example
+contributor is then left out, so you only add the contributors and check
+the rest:
+
+``` r
+
+# Write a metadata template filled in from the data
+# =============================================================================
+filledMetadataFile = file.path(mainOutputDir, "CH_Sempach_2024_metadata_filled.yaml")
+createDataPackageMetadataTemplate(
+  filePath    = filledMetadataFile,
+  dbExtract   = dbData,
+  countryCode = "CH",
+  overwrite   = TRUE
+)
+#> Fill in the contributors in /tmp/Rtmpv7B0uO/CH_Sempach_2024_metadata_filled.yaml and check the other values.
+str(yaml::read_yaml(filledMetadataFile)[c("campaignID", "title", "owner")])
+#> List of 3
+#>  $ campaignID: chr "CH_Sempach_2024"
+#>  $ title     : chr "BirdScan MR1 radar data, Sempach (CH), 2024"
+#>  $ owner     :List of 2
+#>   ..$ name: chr "Swiss Ornithological Institute"
+#>   ..$ ror : chr "https://ror.org/03mcsbr76"
+```
+
+If you prefer not to edit the YAML file yourself, fill in the metadata
+in a form in your web browser instead. The form shows, while you type,
+what is still missing or wrong, and saves the YAML file for you. It runs
+on your own computer and needs the package `shiny` (you are asked
+whether to install it):
+
+``` r
+
+# Fill in the metadata in a form
+# =============================================================================
+editDataPackageMetadata(
+  filePath    = metadataFile,
+  dbExtract   = dbData,
+  countryCode = "CH"
+)
+```
+
+If the file already exists, the form opens with its metadata, so you can
+also use it to correct a file later.
+
 A few points to consider when you fill it in:
 
 - **campaignID**: `<country code>_<site>_<year>`,
@@ -290,10 +338,25 @@ metadata$contributors[[2]] = list(
 )
 ```
 
-The metadata are checked when the data package is created. If something
-is missing or wrong,
+Check the metadata with
+[`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md)
+before you create the data package. It lists all problems at once,
+e.g. for the filled-in template above, which has no contributors yet:
+
+``` r
+
+# Check the metadata
+# =============================================================================
+checkDataPackageMetadata(filledMetadataFile)
+#> The data package metadata are not valid:
+#> - 'contributors' is required and must contain at least one contributor.
+checkDataPackageMetadata(metadata)
+#> The data package metadata are valid.
+```
+
 [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
-stops and lists all problems, e.g.:
+runs the same checks before it starts. If something is missing or wrong,
+it stops and lists all problems, e.g.:
 
 ``` r
 
@@ -465,7 +528,7 @@ dataPackage$bibliographicCitation
 str(dataPackage$`mr1dp:provenance`)
 #> List of 8
 #>  $ database            : chr "CH_Sempach_2024_SEP24_25"
-#>  $ birdscanR           : chr "0.3.0.9035"
+#>  $ birdscanR           : chr "0.3.0.9036"
 #>  $ radarType           : chr "BirdScanMR1"
 #>  $ radarSerialNo       : int 220
 #>  $ radarTimeZone       : chr "Etc/GMT0"

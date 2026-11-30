@@ -5,7 +5,7 @@ vertical-looking radar databases, filter, and process them to Migration
 Traffic Rates (# objects per hour and km) or density (# objects per km3)
 of, for example birds, and insects. Object classifications in the
 ‘Birdscan MR1’ databases are based on the dataset of [Haest et
-al. (2021)](https://doi.org10.5281/zenodo.5734960). Migration Traffic
+al. (2021)](https://doi.org/10.5281/zenodo.5734960). Migration Traffic
 Rates and densities can be calculated separately for different height
 bins (with a height resolution of choice) as well as over time periods
 of choice (e.g., 1/2 hour, 1 hour, 1 day, day/night, the full time

@@ -16,6 +16,7 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/addDayNightInfoPerEcho.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/birdscanR-package.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/classAbbreviations.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/compileData.html</loc></url>
@@ -28,6 +29,7 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/createTimeRangeForPlot.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/createVPTS.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/dbConnectBirdscanSQL.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/extractDbData.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/filterData.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/filterEchoData.html</loc></url>

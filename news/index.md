@@ -123,6 +123,20 @@
   collections, and more than 3 owner collections through the community
   collection. References are given as text and as BibTeX
   ([`toBibtex()`](https://rdrr.io/r/utils/toLatex.html)).
+- New functionality:
+  [`createDataPackageMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.md)
+  can now fill in the template with the values derived from the data
+  (new arguments `dbExtract` and `countryCode`): campaign ID, title,
+  description and owner.
+  [`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md)
+  was added to check a metadata file (of a data package or a collection)
+  before it is used, and to list all problems at once.
+- New functionality:
+  [`editDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.md)
+  was added to fill in (or correct) the metadata of a data package in a
+  form in the web browser, instead of editing the YAML file. The form
+  shows what is still missing or wrong while you type and saves the YAML
+  file. It requires the suggested package `shiny`.
 - Improved functionality:
   [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   with `publish = TRUE` now also publishes an open edit that already has

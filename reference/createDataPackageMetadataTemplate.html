@@ -4,12 +4,28 @@ template with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords, contributors
 (with ORCID, affiliation, DataCite roles and embargo request type), related
 identifiers and suggested citation. Fill in the template and pass its path to
-the metadata argument of createDataPackage()."><meta property="og:description" content="createDataPackageMetadataTemplate() writes a commented YAML
+the metadata argument of createDataPackage(), and check it first with
+checkDataPackageMetadata(). To fill in the metadata in a form instead of
+a text editor, use editDataPackageMetadata().
+Without dbExtract, the template contains example values for the Sempach
+test dataset. With dbExtract, the values that can be derived from the data
+are filled in: campaign ID (&amp;lt;countryCode&amp;gt;_&amp;lt;site name&amp;gt;_&amp;lt;year(s)&amp;gt;), title
+and description (site name and the period of the echo data) and owner (the
+customer of the site). The example contributor is removed, so the
+contributors must be filled in before the metadata pass the checks."><meta property="og:description" content="createDataPackageMetadataTemplate() writes a commented YAML
 template with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords, contributors
 (with ORCID, affiliation, DataCite roles and embargo request type), related
 identifiers and suggested citation. Fill in the template and pass its path to
-the metadata argument of createDataPackage()."></head><body>
+the metadata argument of createDataPackage(), and check it first with
+checkDataPackageMetadata(). To fill in the metadata in a form instead of
+a text editor, use editDataPackageMetadata().
+Without dbExtract, the template contains example values for the Sempach
+test dataset. With dbExtract, the values that can be derived from the data
+are filled in: campaign ID (&amp;lt;countryCode&amp;gt;_&amp;lt;site name&amp;gt;_&amp;lt;year(s)&amp;gt;), title
+and description (site name and the period of the echo data) and owner (the
+customer of the site). The example contributor is removed, so the
+contributors must be filled in before the metadata pass the checks."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +33,7 @@ the metadata argument of createDataPackage()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9035</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9036</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,12 +72,25 @@ template with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords, contributors
 (with ORCID, affiliation, DataCite roles and embargo request type), related
 identifiers and suggested citation. Fill in the template and pass its path to
-the <code>metadata</code> argument of <code><a href="createDataPackage.html">createDataPackage()</a></code>.</p>
+the <code>metadata</code> argument of <code><a href="createDataPackage.html">createDataPackage()</a></code>, and check it first with
+<code><a href="checkDataPackageMetadata.html">checkDataPackageMetadata()</a></code>. To fill in the metadata in a form instead of
+a text editor, use <code><a href="editDataPackageMetadata.html">editDataPackageMetadata()</a></code>.</p>
+<p>Without <code>dbExtract</code>, the template contains example values for the Sempach
+test dataset. With <code>dbExtract</code>, the values that can be derived from the data
+are filled in: campaign ID (<code>&lt;countryCode&gt;_&lt;site name&gt;_&lt;year(s)&gt;</code>), title
+and description (site name and the period of the echo data) and owner (the
+customer of the site). The example contributor is removed, so the
+contributors must be filled in before the metadata pass the checks.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">createDataPackageMetadataTemplate</span><span class="op">(</span><span class="va">filePath</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">createDataPackageMetadataTemplate</span><span class="op">(</span></span>
+<span>  <span class="va">filePath</span>,</span>
+<span>  dbExtract <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  countryCode <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -70,6 +99,18 @@ the <code>metadata</code> argument of <code><a href="createDataPackage.html">cre
 
 <dl><dt id="arg-filepath">filePath<a class="anchor" aria-label="anchor" href="#arg-filepath"></a></dt>
 <dd><p>Path of the YAML file to write.</p></dd>
+
+
+<dt id="arg-dbextract">dbExtract<a class="anchor" aria-label="anchor" href="#arg-dbextract"></a></dt>
+<dd><p>optional. Named list with the database tables extracted by
+<code><a href="extractDbData.html">extractDbData()</a></code> (at least <code>siteData</code> and <code>echoData</code>), used to fill in the
+template.</p></dd>
+
+
+<dt id="arg-countrycode">countryCode<a class="anchor" aria-label="anchor" href="#arg-countrycode"></a></dt>
+<dd><p>optional. Two-letter ISO country code of the site (e.g.
+<code>"CH"</code>), used for the campaign ID. Without it, the campaign ID is left empty
+(with a suggestion in a comment).</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
@@ -85,9 +126,11 @@ is <code>FALSE</code>.</p></dd>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other write file functions:
 <code><a href="addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers()</a></code>,
+<code><a href="checkDataPackageMetadata.html">checkDataPackageMetadata()</a></code>,
 <code><a href="compileData.html">compileData()</a></code>,
 <code><a href="createCollectionMetadataTemplate.html">createCollectionMetadataTemplate()</a></code>,
 <code><a href="createDataPackage.html">createDataPackage()</a></code>,
+<code><a href="editDataPackageMetadata.html">editDataPackageMetadata()</a></code>,
 <code><a href="linkCollectionMembers.html">linkCollectionMembers()</a></code>,
 <code><a href="saveMTR.html">saveMTR()</a></code>,
 <code><a href="savePlotToFile.html">savePlotToFile()</a></code>,
@@ -106,6 +149,24 @@ is <code>FALSE</code>.</p></dd>
 <span class="r-in"><span><span class="co"># ===========================================================================</span></span></span>
 <span class="r-in"><span><span class="va">metadataFile</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"CH_Sempach_2024_metadata.yaml"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">createDataPackageMetadataTemplate</span><span class="op">(</span>filePath <span class="op">=</span> <span class="va">metadataFile</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Write a template filled in from the data</span></span></span>
+<span class="r-in"><span><span class="co"># ===========================================================================</span></span></span>
+<span class="r-in"><span><span class="va">dbData</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"CH_Sempach_2024_SEP24_25_DataExtract.rds"</span>,</span></span>
+<span class="r-in"><span>  package <span class="op">=</span> <span class="st">"birdscanR"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">createDataPackageMetadataTemplate</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  filePath    <span class="op">=</span> <span class="va">metadataFile</span>,</span></span>
+<span class="r-in"><span>  dbExtract   <span class="op">=</span> <span class="va">dbData</span>,</span></span>
+<span class="r-in"><span>  countryCode <span class="op">=</span> <span class="st">"CH"</span>,</span></span>
+<span class="r-in"><span>  overwrite   <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Fill in the contributors in /tmp/RtmpwbGa0R/CH_Sempach_2024_metadata.yaml and check the other values.</span>
+<span class="r-in"><span><span class="co"># Fill in the contributors, then check the file</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="checkDataPackageMetadata.html">checkDataPackageMetadata</a></span><span class="op">(</span><span class="va">metadataFile</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> The data package metadata are not valid:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> - 'contributors' is required and must contain at least one contributor.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

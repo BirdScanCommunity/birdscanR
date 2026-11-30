@@ -5,7 +5,7 @@ vertical-looking radar databases, filter, and process them to Migration
 Traffic Rates (# objects per hour and km) or density (# objects per km3)
 of, for example birds, and insects. Object classifications in the
 ‘Birdscan MR1’ databases are based on the dataset of [Haest et
-al. (2021)](https://doi.org10.5281/zenodo.5734960). Migration Traffic
+al. (2021)](https://doi.org/10.5281/zenodo.5734960). Migration Traffic
 Rates and densities can be calculated separately for different height
 bins (with a height resolution of choice) as well as over time periods
 of choice (e.g., 1/2 hour, 1 hour, 1 day, day/night, the full time
@@ -102,6 +102,8 @@ devtools::install_github("BirdScanCommunity/birdscanR")
   : Read MR1 Data Packages from Zenodo
 - [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   : Add Related Identifiers to a Zenodo Record
+- [`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md)
+  : Check MR1 Data Package or Collection Metadata
 - [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md)
   : compileData
 - [`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md)
@@ -110,6 +112,8 @@ devtools::install_github("BirdScanCommunity/birdscanR")
   : Create MR1 Data Package
 - [`createDataPackageMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.md)
   : Create MR1 Data Package Metadata Template
+- [`editDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.md)
+  : Fill In MR1 Data Package Metadata in a Form
 - [`linkCollectionMembers()`](https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.md)
   : Link the Members of a Zenodo Collection to the Collection
 - [`saveMTR()`](https://birdscancommunity.github.io/birdscanR/reference/saveMTR.md)

@@ -41,6 +41,8 @@
   : Read MR1 Data Packages from Zenodo
 - [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   : Add Related Identifiers to a Zenodo Record
+- [`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md)
+  : Check MR1 Data Package or Collection Metadata
 - [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md)
   : compileData
 - [`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md)
@@ -49,6 +51,8 @@
   : Create MR1 Data Package
 - [`createDataPackageMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.md)
   : Create MR1 Data Package Metadata Template
+- [`editDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.md)
+  : Fill In MR1 Data Package Metadata in a Form
 - [`linkCollectionMembers()`](https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.md)
   : Link the Members of a Zenodo Collection to the Collection
 - [`saveMTR()`](https://birdscancommunity.github.io/birdscanR/reference/saveMTR.md)

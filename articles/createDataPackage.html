@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9035</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9036</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -296,6 +296,45 @@ relatedIdentifiers:
 # Suggested citation (optional). Leave empty to generate it from the
 # contributors, the year of creation and the title.
 bibliographicCitation:</code></pre>
+<p>Instead of the example values, you can have the template filled in
+with what can be derived from your data: the campaign ID (with the
+country code you give), the title and description (site name and period
+of the echo data) and the owner (the customer of the site). The example
+contributor is then left out, so you only add the contributors and check
+the rest:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Write a metadata template filled in from the data</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">filledMetadataFile</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"CH_Sempach_2024_metadata_filled.yaml"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/createDataPackageMetadataTemplate.html">createDataPackageMetadataTemplate</a></span><span class="op">(</span></span>
+<span>  filePath    <span class="op">=</span> <span class="va">filledMetadataFile</span>,</span>
+<span>  dbExtract   <span class="op">=</span> <span class="va">dbData</span>,</span>
+<span>  countryCode <span class="op">=</span> <span class="st">"CH"</span>,</span>
+<span>  overwrite   <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Fill in the contributors in /tmp/Rtmpv7B0uO/CH_Sempach_2024_metadata_filled.yaml and check the other values.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu">yaml</span><span class="fu">::</span><span class="fu"><a href="https://yaml.r-lib.org/reference/read_yaml.html" class="external-link">read_yaml</a></span><span class="op">(</span><span class="va">filledMetadataFile</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"campaignID"</span>, <span class="st">"title"</span>, <span class="st">"owner"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; List of 3</span></span>
+<span><span class="co">#&gt;  $ campaignID: chr "CH_Sempach_2024"</span></span>
+<span><span class="co">#&gt;  $ title     : chr "BirdScan MR1 radar data, Sempach (CH), 2024"</span></span>
+<span><span class="co">#&gt;  $ owner     :List of 2</span></span>
+<span><span class="co">#&gt;   ..$ name: chr "Swiss Ornithological Institute"</span></span>
+<span><span class="co">#&gt;   ..$ ror : chr "https://ror.org/03mcsbr76"</span></span></code></pre></div>
+<p>If you prefer not to edit the YAML file yourself, fill in the
+metadata in a form in your web browser instead. The form shows, while
+you type, what is still missing or wrong, and saves the YAML file for
+you. It runs on your own computer and needs the package
+<code>shiny</code> (you are asked whether to install it):</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Fill in the metadata in a form</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="fu"><a href="../reference/editDataPackageMetadata.html">editDataPackageMetadata</a></span><span class="op">(</span></span>
+<span>  filePath    <span class="op">=</span> <span class="va">metadataFile</span>,</span>
+<span>  dbExtract   <span class="op">=</span> <span class="va">dbData</span>,</span>
+<span>  countryCode <span class="op">=</span> <span class="st">"CH"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>If the file already exists, the form opens with its metadata, so you
+can also use it to correct a file later.</p>
 <p>A few points to consider when you fill it in:</p>
 <ul>
 <li>
@@ -330,7 +369,7 @@ citation only.</li>
 </ul>
 <p>You can also build or adjust the metadata in R, and pass a list
 instead of a file. Here, for example, we add a second contributor:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Adjust the metadata in R</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">metadata</span> <span class="op">=</span> <span class="fu">yaml</span><span class="fu">::</span><span class="fu"><a href="https://yaml.r-lib.org/reference/read_yaml.html" class="external-link">read_yaml</a></span><span class="op">(</span><span class="va">metadataFile</span><span class="op">)</span></span>
@@ -343,10 +382,22 @@ instead of a file. Here, for example, we add a second contributor:</p>
 <span>  roles              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ProjectLeader"</span>, <span class="st">"DataCollector"</span><span class="op">)</span>,</span>
 <span>  embargoRequestType <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The metadata are checked when the data package is created. If
-something is missing or wrong, <code><a href="../reference/createDataPackage.html">createDataPackage()</a></code> stops
-and lists all problems, e.g.:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Check the metadata with <code><a href="../reference/checkDataPackageMetadata.html">checkDataPackageMetadata()</a></code>
+before you create the data package. It lists all problems at once,
+e.g. for the filled-in template above, which has no contributors
+yet:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Check the metadata</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="fu"><a href="../reference/checkDataPackageMetadata.html">checkDataPackageMetadata</a></span><span class="op">(</span><span class="va">filledMetadataFile</span><span class="op">)</span></span>
+<span><span class="co">#&gt; The data package metadata are not valid:</span></span>
+<span><span class="co">#&gt; - 'contributors' is required and must contain at least one contributor.</span></span>
+<span><span class="fu"><a href="../reference/checkDataPackageMetadata.html">checkDataPackageMetadata</a></span><span class="op">(</span><span class="va">metadata</span><span class="op">)</span></span>
+<span><span class="co">#&gt; The data package metadata are valid.</span></span></code></pre></div>
+<p><code><a href="../reference/createDataPackage.html">createDataPackage()</a></code> runs the same checks before it
+starts. If something is missing or wrong, it stops and lists all
+problems, e.g.:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">badMetadata</span> <span class="op">=</span> <span class="va">metadata</span></span>
 <span><span class="va">badMetadata</span><span class="op">$</span><span class="va">title</span> <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="va">badMetadata</span><span class="op">$</span><span class="va">contributors</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">roles</span> <span class="op">=</span> <span class="st">"Author"</span></span>
@@ -367,7 +418,7 @@ are the same as in <code><a href="../reference/filterProtocolData.html">filterPr
 so users know how the data were selected. For a data package, you
 normally keep all data of the campaign and only exclude what should not
 be published (e.g. a test period at the start of the campaign).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create the MR1 data package</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">dataPackage</span> <span class="op">=</span> <span class="fu"><a href="../reference/createDataPackage.html">createDataPackage</a></span><span class="op">(</span></span>
@@ -424,7 +475,7 @@ be published (e.g. a test period at the start of the campaign).</p>
 </table>
 <p>Read a table as a data frame with
 <code><a href="https://docs.ropensci.org/frictionless/reference/read_resource.html" class="external-link">frictionless::read_resource()</a></code>:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Read the blind times</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">blindTimes</span> <span class="op">=</span> <span class="fu">frictionless</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/frictionless/reference/read_resource.html" class="external-link">read_resource</a></span><span class="op">(</span><span class="va">dataPackage</span>, <span class="st">"blind_times"</span><span class="op">)</span></span>
@@ -446,7 +497,7 @@ be published (e.g. a test period at the start of the campaign).</p>
 to the other tables: each echo belongs to a measurement period
 (<code>protocolID</code>), and each measurement period to a site
 (<code>siteID</code>).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Show the schema of the protocol table</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">protocolSchema</span> <span class="op">=</span> <span class="fu">frictionless</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/frictionless/reference/deprecated.html" class="external-link">get_schema</a></span><span class="op">(</span><span class="va">dataPackage</span>, <span class="st">"protocol_data"</span><span class="op">)</span></span>
@@ -499,7 +550,7 @@ to the other tables: each echo belongs to a measurement period
 <code><a href="../reference/createDataPackage.html">createDataPackage()</a></code> adds the location and period of the
 campaign, the applied filters, the provenance of the data (database,
 birdscanR and classifier versions), and a suggested citation:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Show some of the package metadata</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">dataPackage</span><span class="op">$</span><span class="va">embargo</span></span>
@@ -521,7 +572,7 @@ birdscanR and classifier versions), and a suggested citation:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">dataPackage</span><span class="op">$</span><span class="va">`mr1dp:provenance`</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 8</span></span>
 <span><span class="co">#&gt;  $ database            : chr "CH_Sempach_2024_SEP24_25"</span></span>
-<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9035"</span></span>
+<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9036"</span></span>
 <span><span class="co">#&gt;  $ radarType           : chr "BirdScanMR1"</span></span>
 <span><span class="co">#&gt;  $ radarSerialNo       : int 220</span></span>
 <span><span class="co">#&gt;  $ radarTimeZone       : chr "Etc/GMT0"</span></span>
@@ -535,14 +586,14 @@ birdscanR and classifier versions), and a suggested citation:</p>
 <p>Because we set <code>outputDirPath</code>, the package was written to
 a folder named after the <code>campaignID</code>. This folder is what
 you upload to Zenodo:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">packageDir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"CH_Sempach_2024"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">packageDir</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "blind_times.csv.gz"    "datapackage.json"      "echo_data.csv.gz"     </span></span>
 <span><span class="co">#&gt; [4] "protocol_data.csv.gz"  "site_data.csv.gz"      "sunrise_sunset.csv.gz"</span></span></code></pre></div>
 <p>Anyone can read the package back, with R or any other software that
 supports Frictionless Data Packages:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Read the data package from disk</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">dataPackageFromDisk</span> <span class="op">=</span> <span class="fu">frictionless</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/frictionless/reference/read_package.html" class="external-link">read_package</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">packageDir</span>, <span class="st">"datapackage.json"</span><span class="op">)</span><span class="op">)</span></span>
@@ -563,7 +614,7 @@ belongs to an existing measurement period), and that the content is
 plausible (e.g. start times before stop times, echoes within the period
 of the package). Validate the files on disk, as these are what you
 upload:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Validate the data package on disk</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">validation</span> <span class="op">=</span> <span class="fu"><a href="../reference/validateDataPackage.html">validateDataPackage</a></span><span class="op">(</span><span class="va">packageDir</span><span class="op">)</span></span>
@@ -613,7 +664,7 @@ of Zenodo for testing: records there are not real and are removed
 regularly. It needs its own account and token; store that token as
 <code>ZENODO_SANDBOX_TOKEN</code>. The BirdScan MR1 community does not
 exist in the sandbox, so set <code>community = NULL</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Upload the data package as draft to the Zenodo sandbox</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">draft</span> <span class="op">=</span> <span class="fu"><a href="../reference/uploadDataPackageToZenodo.html">uploadDataPackageToZenodo</a></span><span class="op">(</span></span>
@@ -628,7 +679,7 @@ exist in the sandbox, so set <code>community = NULL</code>:</p>
 </h3>
 <p>When the sandbox draft looks right, upload the package to Zenodo
 itself:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Upload the data package as draft to Zenodo</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">draft</span> <span class="op">=</span> <span class="fu"><a href="../reference/uploadDataPackageToZenodo.html">uploadDataPackageToZenodo</a></span><span class="op">(</span>packageDir <span class="op">=</span> <span class="va">packageDir</span><span class="op">)</span></span>
@@ -722,7 +773,7 @@ new version. On publication, Zenodo registers the DOI, and sends the
 record to the curators of the BirdScan MR1 community for inclusion.</p>
 <p>Finally, add the DOI as <code>id</code> to the metadata file of the
 campaign, so that new versions of the package keep it:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">id</span><span class="kw">:</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;record ID&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">id</span><span class="kw">:</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;record ID&gt;</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="correct-the-data-upload-a-new-version">Correct the data: upload a new version<a class="anchor" aria-label="anchor" href="#correct-the-data-upload-a-new-version"></a>
@@ -741,7 +792,7 @@ correction or <code>"2.0.0"</code> for a large change.</li>
 <p><code><a href="../reference/uploadDataPackageToZenodo.html">uploadDataPackageToZenodo()</a></code> then sees the DOI and
 creates a draft of a new version of that record, instead of a new
 record:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Upload a corrected data package as new version</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">draft</span> <span class="op">=</span> <span class="fu"><a href="../reference/uploadDataPackageToZenodo.html">uploadDataPackageToZenodo</a></span><span class="op">(</span>packageDir <span class="op">=</span> <span class="va">packageDir</span><span class="op">)</span></span>
@@ -761,7 +812,7 @@ from a campaign to the owner collection it belongs to, use
 <code><a href="../reference/addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers()</a></code>. It opens an edit of the
 record and adds the links; existing links are kept, and links the record
 already has are not added twice:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Link a campaign to its owner collection</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="fu"><a href="../reference/addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers</a></span><span class="op">(</span></span>
@@ -807,16 +858,16 @@ template, and fill in the title, description, contributors (e.g. the
 curator of the collection), the level (<code>owner</code> or
 <code>community</code>), and the DOIs of the published member
 records:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Write the collection metadata template</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">collectionFile</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"SOI_BirdScanMR1_collection.yaml"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/createCollectionMetadataTemplate.html">createCollectionMetadataTemplate</a></span><span class="op">(</span>filePath <span class="op">=</span> <span class="va">collectionFile</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb23"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">collectionID</span><span class="kw">:</span><span class="at"> SOI_BirdScanMR1</span></span>
-<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="fu">level</span><span class="kw">:</span><span class="at"> owner</span></span>
-<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="fu">members</span><span class="kw">:</span></span>
-<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;campaign record ID&gt;</span></span>
-<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;campaign record ID&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">collectionID</span><span class="kw">:</span><span class="at"> SOI_BirdScanMR1</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="fu">level</span><span class="kw">:</span><span class="at"> owner</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="fu">members</span><span class="kw">:</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;campaign record ID&gt;</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;campaign record ID&gt;</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="upload-the-collection">Upload the collection<a class="anchor" aria-label="anchor" href="#upload-the-collection"></a>
@@ -825,7 +876,7 @@ records:</p>
 each member from Zenodo, and creates a draft of the collection record.
 It also adds an <code>IsPartOf</code> link to the collection to each
 member, as an edit that is not published yet:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Upload the collection as draft to Zenodo</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">draft</span> <span class="op">=</span> <span class="fu"><a href="../reference/uploadCollectionToZenodo.html">uploadCollectionToZenodo</a></span><span class="op">(</span>metadata <span class="op">=</span> <span class="va">collectionFile</span><span class="op">)</span></span>
@@ -841,7 +892,7 @@ collection) are listed in a warning; their owners can add the link with
 </h3>
 <p>Check the draft on Zenodo and publish it. Then publish the
 <code>IsPartOf</code> links of the members:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Publish the IsPartOf links of the members</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="fu"><a href="../reference/linkCollectionMembers.html">linkCollectionMembers</a></span><span class="op">(</span>doi <span class="op">=</span> <span class="va">draft</span><span class="op">$</span><span class="va">doi</span>, publish <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
@@ -874,7 +925,7 @@ collection to read all its campaigns. A version DOI reads that version
 of a package; the concept DOI reads its latest version. Files under
 embargo cannot be downloaded: these records are skipped, with the end of
 the embargo and the person to contact for the data.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Read a data package from Zenodo</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">zenodoDir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"zenodo"</span><span class="op">)</span></span>
@@ -895,7 +946,7 @@ at the end of the R session.</p>
 they are merged into one data package by default. Each table then has
 the column <code>campaignID</code>, and the metadata of each campaign
 are kept in <code>mr1dp:campaigns</code>:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Read all campaigns of a collection, merged into one data package</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">merged</span> <span class="op">=</span> <span class="fu"><a href="../reference/readDataPackageFromZenodo.html">readDataPackageFromZenodo</a></span><span class="op">(</span></span>
@@ -907,7 +958,7 @@ are kept in <code>mr1dp:campaigns</code>:</p>
 <p>Use <code>merge = FALSE</code> to get a list of separate data
 packages instead, named by campaign. They can be merged later with
 <code><a href="../reference/mergeDataPackages.html">mergeDataPackages()</a></code>:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Read the campaigns as separate data packages</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">dataPackages</span> <span class="op">=</span> <span class="fu"><a href="../reference/readDataPackageFromZenodo.html">readDataPackageFromZenodo</a></span><span class="op">(</span></span>
@@ -920,7 +971,7 @@ packages instead, named by campaign. They can be merged later with
 <p><code><a href="../reference/mergeDataPackages.html">mergeDataPackages()</a></code> also merges the example packages of
 this vignette, without Zenodo. Here, we split the example data in two
 “campaigns”, one per day:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create one data package per day, and merge them</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">day1Metadata</span> <span class="op">=</span> <span class="va">metadata</span></span>
@@ -951,7 +1002,7 @@ packages you used. It follows the citation rule of the BirdScan MR1
 community: up to 3 packages are cited themselves; with more than 3,
 their owner collections are cited; with more than 3 owner collections,
 the community collection is cited.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Cite the data packages used</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">references</span> <span class="op">=</span> <span class="fu"><a href="../reference/citeDataPackages.html">citeDataPackages</a></span><span class="op">(</span><span class="va">dataPackages</span><span class="op">)</span></span>
