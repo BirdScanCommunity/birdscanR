@@ -16,6 +16,7 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/addDayNightInfoPerEcho.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/birdscanR-package.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/classAbbreviations.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/compileData.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/computeDensity.html</loc></url>
@@ -47,10 +48,12 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/loadManualBlindTimes.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/manualBlindTimes.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/mergeVisibilityAndManualBlindTimes.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/plotExploration.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/plotLongitudinalMTR.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/print.mr1dpValidation.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/reclassToBats.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/saveMTR.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/savePlotToFile.html</loc></url>

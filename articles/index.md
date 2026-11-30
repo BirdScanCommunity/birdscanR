@@ -13,9 +13,9 @@
   package](https://birdscancommunity.github.io/birdscanR/articles/createDataPackage.md):
 
   How do I turn the data of a Birdscan MR1 radar campaign into a
-  standardised, citable data package, and publish it on Zenodo? This
-  vignette describes the workflow, from the database extract to the
-  Zenodo deposit.
+  standardised, citable data package, and publish it on Zenodo? And how
+  do I use and cite published data packages? This vignette describes the
+  workflow, from the database extract to the Zenodo deposit, and back.
 
 - [create and read
   VPTS](https://birdscancommunity.github.io/birdscanR/articles/createVPTS.md):

@@ -34,6 +34,9 @@ The workflow has 7 steps:
 
 7.  Group the published campaigns in collections.
 
+Then, any user can [read, merge and
+cite](#use-data-packages-from-zenodo) the published data packages.
+
 ------------------------------------------------------------------------
 
 ## Before we get started
@@ -462,7 +465,7 @@ dataPackage$bibliographicCitation
 str(dataPackage$`mr1dp:provenance`)
 #> List of 8
 #>  $ database            : chr "CH_Sempach_2024_SEP24_25"
-#>  $ birdscanR           : chr "0.3.0.9034"
+#>  $ birdscanR           : chr "0.3.0.9035"
 #>  $ radarType           : chr "BirdScanMR1"
 #>  $ radarSerialNo       : int 220
 #>  $ radarTimeZone       : chr "Etc/GMT0"
@@ -779,3 +782,119 @@ the new list of members. New members get their `IsPartOf` link; publish
 these with
 [`linkCollectionMembers()`](https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.md)
 after publishing the new version.
+
+------------------------------------------------------------------------
+
+## Use data packages from Zenodo
+
+### Read data packages
+
+[`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+downloads data packages from Zenodo and reads them. Give the DOI of a
+data package, or of a collection to read all its campaigns. A version
+DOI reads that version of a package; the concept DOI reads its latest
+version. Files under embargo cannot be downloaded: these records are
+skipped, with the end of the embargo and the person to contact for the
+data.
+
+``` r
+
+# Read a data package from Zenodo
+# =============================================================================
+zenodoDir = file.path(mainOutputDir, "zenodo")
+dataPackage = readDataPackageFromZenodo(
+  doi           = "https://doi.org/10.5281/zenodo.<record ID>",
+  outputDirPath = zenodoDir
+)
+echoData = frictionless::read_resource(dataPackage, "echo_data")
+```
+
+The files are saved in `outputDirPath`, one folder per Zenodo record,
+and are not downloaded again when you read the same package later. By
+default, they go to a temporary folder that is removed at the end of the
+R session.
+
+### Several campaigns: merged or separate
+
+When several packages are read, e.g. all campaigns of a collection, they
+are merged into one data package by default. Each table then has the
+column `campaignID`, and the metadata of each campaign are kept in
+`mr1dp:campaigns`:
+
+``` r
+
+# Read all campaigns of a collection, merged into one data package
+# =============================================================================
+merged = readDataPackageFromZenodo(
+  doi           = "https://doi.org/10.5281/zenodo.<collection record ID>",
+  outputDirPath = zenodoDir
+)
+echoData = frictionless::read_resource(merged, "echo_data")
+table(echoData$campaignID)
+```
+
+Use `merge = FALSE` to get a list of separate data packages instead,
+named by campaign. They can be merged later with
+[`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md):
+
+``` r
+
+# Read the campaigns as separate data packages
+# =============================================================================
+dataPackages = readDataPackageFromZenodo(
+  doi           = "https://doi.org/10.5281/zenodo.<collection record ID>",
+  outputDirPath = zenodoDir,
+  merge         = FALSE
+)
+names(dataPackages)
+merged = mergeDataPackages(dataPackages)
+```
+
+[`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md)
+also merges the example packages of this vignette, without Zenodo. Here,
+we split the example data in two “campaigns”, one per day:
+
+``` r
+
+# Create one data package per day, and merge them
+# =============================================================================
+day1Metadata = metadata
+day1Metadata$campaignID = "CH_Sempach_2024_day1"
+day2Metadata = metadata
+day2Metadata$campaignID = "CH_Sempach_2024_day2"
+day1 = createDataPackage(
+  dbExtract         = dbData,
+  metadata          = day1Metadata,
+  timeRangeTargetTZ = c("2024-09-24 00:00", "2024-09-24 23:59")
+)
+day2 = createDataPackage(
+  dbExtract         = dbData,
+  metadata          = day2Metadata,
+  timeRangeTargetTZ = c("2024-09-25 00:00", "2024-09-25 23:59")
+)
+merged = mergeDataPackages(list(day1, day2))
+table(frictionless::read_resource(merged, "echo_data")$campaignID)
+#> 
+#> CH_Sempach_2024_day1 CH_Sempach_2024_day2 
+#>                 8141                 5830
+```
+
+### Cite the data
+
+[`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md)
+gives the references for the data packages you used. It follows the
+citation rule of the BirdScan MR1 community: up to 3 packages are cited
+themselves; with more than 3, their owner collections are cited; with
+more than 3 owner collections, the community collection is cited.
+
+``` r
+
+# Cite the data packages used
+# =============================================================================
+references = citeDataPackages(dataPackages)
+references
+
+# BibTeX entries, e.g. for a reference manager
+# =============================================================================
+writeLines(toBibtex(references), file.path(mainOutputDir, "references.bib"))
+```

@@ -31,8 +31,14 @@
 
 ## Read and write file functions
 
+- [`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md)
+  : Cite MR1 Data Packages
 - [`getManualVisibilityTable()`](https://birdscancommunity.github.io/birdscanR/reference/getManualVisibilityTable.md)
   : Get manual visibility table
+- [`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md)
+  : Merge MR1 Data Packages
+- [`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+  : Read MR1 Data Packages from Zenodo
 - [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   : Add Related Identifiers to a Zenodo Record
 - [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md)

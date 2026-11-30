@@ -10,9 +10,9 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Create and publish an MR1 data package">
-<meta name="description" content="How do I turn the data of a Birdscan MR1 radar campaign into a standardised, citable data package, and publish it on Zenodo? This vignette describes the workflow, from the database extract to the Zenodo deposit.
+<meta name="description" content="How do I turn the data of a Birdscan MR1 radar campaign into a standardised, citable data package, and publish it on Zenodo? And how do I use and cite published data packages? This vignette describes the workflow, from the database extract to the Zenodo deposit, and back.
 ">
-<meta property="og:description" content="How do I turn the data of a Birdscan MR1 radar campaign into a standardised, citable data package, and publish it on Zenodo? This vignette describes the workflow, from the database extract to the Zenodo deposit.
+<meta property="og:description" content="How do I turn the data of a Birdscan MR1 radar campaign into a standardised, citable data package, and publish it on Zenodo? And how do I use and cite published data packages? This vignette describes the workflow, from the database extract to the Zenodo deposit, and back.
 ">
 </head>
 <body>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9034</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9035</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,6 +100,8 @@ level that matches their study.</p>
 <li><p>Upload the data package to Zenodo.</p></li>
 <li><p>Group the published campaigns in collections.</p></li>
 </ol>
+<p>Then, any user can <a href="#use-data-packages-from-zenodo">read,
+merge and cite</a> the published data packages.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -519,7 +521,7 @@ birdscanR and classifier versions), and a suggested citation:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">dataPackage</span><span class="op">$</span><span class="va">`mr1dp:provenance`</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 8</span></span>
 <span><span class="co">#&gt;  $ database            : chr "CH_Sempach_2024_SEP24_25"</span></span>
-<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9034"</span></span>
+<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9035"</span></span>
 <span><span class="co">#&gt;  $ radarType           : chr "BirdScanMR1"</span></span>
 <span><span class="co">#&gt;  $ radarSerialNo       : int 220</span></span>
 <span><span class="co">#&gt;  $ radarTimeZone       : chr "Etc/GMT0"</span></span>
@@ -857,6 +859,107 @@ collection, whose <code>HasPart</code> links follow the new list of
 members. New members get their <code>IsPartOf</code> link; publish these
 with <code><a href="../reference/linkCollectionMembers.html">linkCollectionMembers()</a></code> after publishing the new
 version.</p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="use-data-packages-from-zenodo">Use data packages from Zenodo<a class="anchor" aria-label="anchor" href="#use-data-packages-from-zenodo"></a>
+</h2>
+<div class="section level3">
+<h3 id="read-data-packages">Read data packages<a class="anchor" aria-label="anchor" href="#read-data-packages"></a>
+</h3>
+<p><code><a href="../reference/readDataPackageFromZenodo.html">readDataPackageFromZenodo()</a></code> downloads data packages from
+Zenodo and reads them. Give the DOI of a data package, or of a
+collection to read all its campaigns. A version DOI reads that version
+of a package; the concept DOI reads its latest version. Files under
+embargo cannot be downloaded: these records are skipped, with the end of
+the embargo and the person to contact for the data.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Read a data package from Zenodo</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">zenodoDir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"zenodo"</span><span class="op">)</span></span>
+<span><span class="va">dataPackage</span> <span class="op">=</span> <span class="fu"><a href="../reference/readDataPackageFromZenodo.html">readDataPackageFromZenodo</a></span><span class="op">(</span></span>
+<span>  doi           <span class="op">=</span> <span class="st">"https://doi.org/10.5281/zenodo.&lt;record ID&gt;"</span>,</span>
+<span>  outputDirPath <span class="op">=</span> <span class="va">zenodoDir</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">echoData</span> <span class="op">=</span> <span class="fu">frictionless</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/frictionless/reference/read_resource.html" class="external-link">read_resource</a></span><span class="op">(</span><span class="va">dataPackage</span>, <span class="st">"echo_data"</span><span class="op">)</span></span></code></pre></div>
+<p>The files are saved in <code>outputDirPath</code>, one folder per
+Zenodo record, and are not downloaded again when you read the same
+package later. By default, they go to a temporary folder that is removed
+at the end of the R session.</p>
+</div>
+<div class="section level3">
+<h3 id="several-campaigns-merged-or-separate">Several campaigns: merged or separate<a class="anchor" aria-label="anchor" href="#several-campaigns-merged-or-separate"></a>
+</h3>
+<p>When several packages are read, e.g. all campaigns of a collection,
+they are merged into one data package by default. Each table then has
+the column <code>campaignID</code>, and the metadata of each campaign
+are kept in <code>mr1dp:campaigns</code>:</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Read all campaigns of a collection, merged into one data package</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">merged</span> <span class="op">=</span> <span class="fu"><a href="../reference/readDataPackageFromZenodo.html">readDataPackageFromZenodo</a></span><span class="op">(</span></span>
+<span>  doi           <span class="op">=</span> <span class="st">"https://doi.org/10.5281/zenodo.&lt;collection record ID&gt;"</span>,</span>
+<span>  outputDirPath <span class="op">=</span> <span class="va">zenodoDir</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">echoData</span> <span class="op">=</span> <span class="fu">frictionless</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/frictionless/reference/read_resource.html" class="external-link">read_resource</a></span><span class="op">(</span><span class="va">merged</span>, <span class="st">"echo_data"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">echoData</span><span class="op">$</span><span class="va">campaignID</span><span class="op">)</span></span></code></pre></div>
+<p>Use <code>merge = FALSE</code> to get a list of separate data
+packages instead, named by campaign. They can be merged later with
+<code><a href="../reference/mergeDataPackages.html">mergeDataPackages()</a></code>:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Read the campaigns as separate data packages</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">dataPackages</span> <span class="op">=</span> <span class="fu"><a href="../reference/readDataPackageFromZenodo.html">readDataPackageFromZenodo</a></span><span class="op">(</span></span>
+<span>  doi           <span class="op">=</span> <span class="st">"https://doi.org/10.5281/zenodo.&lt;collection record ID&gt;"</span>,</span>
+<span>  outputDirPath <span class="op">=</span> <span class="va">zenodoDir</span>,</span>
+<span>  merge         <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dataPackages</span><span class="op">)</span></span>
+<span><span class="va">merged</span> <span class="op">=</span> <span class="fu"><a href="../reference/mergeDataPackages.html">mergeDataPackages</a></span><span class="op">(</span><span class="va">dataPackages</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/mergeDataPackages.html">mergeDataPackages()</a></code> also merges the example packages of
+this vignette, without Zenodo. Here, we split the example data in two
+“campaigns”, one per day:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Create one data package per day, and merge them</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">day1Metadata</span> <span class="op">=</span> <span class="va">metadata</span></span>
+<span><span class="va">day1Metadata</span><span class="op">$</span><span class="va">campaignID</span> <span class="op">=</span> <span class="st">"CH_Sempach_2024_day1"</span></span>
+<span><span class="va">day2Metadata</span> <span class="op">=</span> <span class="va">metadata</span></span>
+<span><span class="va">day2Metadata</span><span class="op">$</span><span class="va">campaignID</span> <span class="op">=</span> <span class="st">"CH_Sempach_2024_day2"</span></span>
+<span><span class="va">day1</span> <span class="op">=</span> <span class="fu"><a href="../reference/createDataPackage.html">createDataPackage</a></span><span class="op">(</span></span>
+<span>  dbExtract         <span class="op">=</span> <span class="va">dbData</span>,</span>
+<span>  metadata          <span class="op">=</span> <span class="va">day1Metadata</span>,</span>
+<span>  timeRangeTargetTZ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2024-09-24 00:00"</span>, <span class="st">"2024-09-24 23:59"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">day2</span> <span class="op">=</span> <span class="fu"><a href="../reference/createDataPackage.html">createDataPackage</a></span><span class="op">(</span></span>
+<span>  dbExtract         <span class="op">=</span> <span class="va">dbData</span>,</span>
+<span>  metadata          <span class="op">=</span> <span class="va">day2Metadata</span>,</span>
+<span>  timeRangeTargetTZ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2024-09-25 00:00"</span>, <span class="st">"2024-09-25 23:59"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">merged</span> <span class="op">=</span> <span class="fu"><a href="../reference/mergeDataPackages.html">mergeDataPackages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">day1</span>, <span class="va">day2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu">frictionless</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/frictionless/reference/read_resource.html" class="external-link">read_resource</a></span><span class="op">(</span><span class="va">merged</span>, <span class="st">"echo_data"</span><span class="op">)</span><span class="op">$</span><span class="va">campaignID</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; CH_Sempach_2024_day1 CH_Sempach_2024_day2 </span></span>
+<span><span class="co">#&gt;                 8141                 5830</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="cite-the-data">Cite the data<a class="anchor" aria-label="anchor" href="#cite-the-data"></a>
+</h3>
+<p><code><a href="../reference/citeDataPackages.html">citeDataPackages()</a></code> gives the references for the data
+packages you used. It follows the citation rule of the BirdScan MR1
+community: up to 3 packages are cited themselves; with more than 3,
+their owner collections are cited; with more than 3 owner collections,
+the community collection is cited.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Cite the data packages used</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">references</span> <span class="op">=</span> <span class="fu"><a href="../reference/citeDataPackages.html">citeDataPackages</a></span><span class="op">(</span><span class="va">dataPackages</span><span class="op">)</span></span>
+<span><span class="va">references</span></span>
+<span></span>
+<span><span class="co"># BibTeX entries, e.g. for a reference manager</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/toLatex.html" class="external-link">toBibtex</a></span><span class="op">(</span><span class="va">references</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"references.bib"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

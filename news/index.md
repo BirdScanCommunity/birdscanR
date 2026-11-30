@@ -100,6 +100,29 @@
   was added to add (and publish) the `IsPartOf` links from the members
   of a collection to the collection, e.g. after publishing the
   collection.
+- New functionality:
+  [`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+  was added to download MR1 data packages from Zenodo and read them as
+  Frictionless Data Packages
+  ([\#60](https://github.com/BirdScanCommunity/birdscanR/issues/60)). It
+  takes DOIs of data packages and/or collections (all members are read),
+  skips records under embargo with a warning, does not download files
+  again that are already present, and stores the Zenodo DOI, version and
+  collections of each package. Several packages are merged by default
+  (`merge = TRUE`), or returned as a list.
+- New functionality:
+  [`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md)
+  was added to merge MR1 data packages of several campaigns into one,
+  with a `campaignID` column in each resource and keys that include the
+  campaign.
+- New functionality:
+  [`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md)
+  was added to give the references for the MR1 data packages used,
+  following the citation rule of the BirdScan MR1 community: up to 3
+  packages are cited themselves, more than 3 through their owner
+  collections, and more than 3 owner collections through the community
+  collection. References are given as text and as BibTeX
+  ([`toBibtex()`](https://rdrr.io/r/utils/toLatex.html)).
 - Improved functionality:
   [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   with `publish = TRUE` now also publishes an open edit that already has
@@ -115,7 +138,9 @@
   period (protocol); before, blind times of protocols that were filtered
   out (e.g. by `pulseTypeSelection`) were included without `protocolID`.
 - Improved documentation: new vignette ‘Create and publish an MR1 data
-  package’.
+  package’, including how to read, merge and cite data packages from
+  Zenodo
+  ([\#62](https://github.com/BirdScanCommunity/birdscanR/issues/62)).
 - Changed sample data: the example manual blind times
   (`data(manualBlindTimes)`) now fall within the period of the sample
   data extract (Sempach, 24-25 September 2024), so they can be used

@@ -24,6 +24,13 @@ getManualVisibilityTable(dbConnection, dbDriverChar)
 
 A `data.frame` with the manual visibility table.
 
+## See also
+
+Other read file functions:
+[`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md),
+[`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md),
+[`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+
 ## Author
 
 Baptiste Schmid, Birgen Haest

@@ -92,8 +92,14 @@ devtools::install_github("BirdScanCommunity/birdscanR")
 
 ## Read and write file functions
 
+- [`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md)
+  : Cite MR1 Data Packages
 - [`getManualVisibilityTable()`](https://birdscancommunity.github.io/birdscanR/reference/getManualVisibilityTable.md)
   : Get manual visibility table
+- [`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md)
+  : Merge MR1 Data Packages
+- [`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+  : Read MR1 Data Packages from Zenodo
 - [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   : Add Related Identifiers to a Zenodo Record
 - [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md)
@@ -182,9 +188,9 @@ devtools::install_github("BirdScanCommunity/birdscanR")
   package](https://birdscancommunity.github.io/birdscanR/articles/createDataPackage.md):
 
   How do I turn the data of a Birdscan MR1 radar campaign into a
-  standardised, citable data package, and publish it on Zenodo? This
-  vignette describes the workflow, from the database extract to the
-  Zenodo deposit.
+  standardised, citable data package, and publish it on Zenodo? And how
+  do I use and cite published data packages? This vignette describes the
+  workflow, from the database extract to the Zenodo deposit, and back.
 
 - [create and read
   VPTS](https://birdscancommunity.github.io/birdscanR/articles/createVPTS.md):

@@ -101,16 +101,6 @@ dataPackage = createDataPackage(
 # Validate the data package object
 # ===========================================================================
 validateDataPackage(dataPackage)
-#> Warning: `resources()` was deprecated in frictionless 1.3.0.
-#> ℹ Please use `resource_names()` instead.
-#> ℹ The deprecated feature was likely used in the birdscanR package.
-#>   Please report the issue at
-#>   <https://github.com/BirdScanCommunity/birdscanR/issues>.
-#> Warning: `get_schema()` was deprecated in frictionless 1.3.0.
-#> ℹ Please use `schema()` instead.
-#> ℹ The deprecated feature was likely used in the birdscanR package.
-#>   Please report the issue at
-#>   <https://github.com/BirdScanCommunity/birdscanR/issues>.
 #> The MR1 data package is valid.
 
 # Validate the data package files on disk
