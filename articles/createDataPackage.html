@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9033</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9034</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,7 @@ its own DOI. These campaign datasets are grouped in owner collections
 (e.g. all campaigns of the Swiss Ornithological Institute) and in a
 community collection (all BirdScan MR1 campaigns), so users can cite the
 level that matches their study.</p>
-<p>The workflow has 6 steps:</p>
+<p>The workflow has 7 steps:</p>
 <ol style="list-style-type: decimal">
 <li><p>Extract the data from the SQL database.</p></li>
 <li><p>(optional) Load the manual blind times.</p></li>
@@ -98,6 +98,7 @@ level that matches their study.</p>
 <li><p>Create the data package.</p></li>
 <li><p>Validate the data package.</p></li>
 <li><p>Upload the data package to Zenodo.</p></li>
+<li><p>Group the published campaigns in collections.</p></li>
 </ol>
 <hr>
 </div>
@@ -518,7 +519,7 @@ birdscanR and classifier versions), and a suggested citation:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">dataPackage</span><span class="op">$</span><span class="va">`mr1dp:provenance`</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 8</span></span>
 <span><span class="co">#&gt;  $ database            : chr "CH_Sempach_2024_SEP24_25"</span></span>
-<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9033"</span></span>
+<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9034"</span></span>
 <span><span class="co">#&gt;  $ radarType           : chr "BirdScanMR1"</span></span>
 <span><span class="co">#&gt;  $ radarSerialNo       : int 220</span></span>
 <span><span class="co">#&gt;  $ radarTimeZone       : chr "Etc/GMT0"</span></span>
@@ -771,6 +772,91 @@ already has are not added twice:</p>
 <p>By default, the edit is not published: check it on Zenodo and publish
 it there. Use <code>publish = TRUE</code> to publish the edit directly;
 the DOI and version of the record stay the same.</p>
+<hr>
+</div>
+</div>
+<div class="section level2">
+<h2 id="step-7-group-the-campaigns-in-collections">Step 7: Group the campaigns in collections<a class="anchor" aria-label="anchor" href="#step-7-group-the-campaigns-in-collections"></a>
+</h2>
+<p>A study that uses many campaigns should not have to cite each of
+them. Campaigns are therefore grouped in <strong>collections</strong>,
+which are Zenodo records with their own DOI:</p>
+<ul>
+<li>an <strong>owner collection</strong> groups the campaigns of one
+owner, e.g. all campaigns of the Swiss Ornithological Institute;</li>
+<li>the <strong>community collection</strong> groups the owner
+collections of the BirdScan MR1 community.</li>
+</ul>
+<p>So, a study that uses up to 3 campaigns cites each campaign; with
+more than 3 campaigns, it cites their owner collections; with more than
+3 owner collections, it cites the community collection.</p>
+<p>A collection record links to each member with a <code>HasPart</code>
+link, and each member links back to the collection with
+<code>IsPartOf</code>. Both links use the <em>concept DOI</em> (see
+above), so they stay valid when a campaign or collection gets a new
+version. The record also holds the file <code>members.csv</code>, which
+lists the members with the DOI, title and version of their latest
+version at the time of the upload.</p>
+<div class="section level3">
+<h3 id="describe-the-collection">Describe the collection<a class="anchor" aria-label="anchor" href="#describe-the-collection"></a>
+</h3>
+<p>Like a campaign, a collection is described in a YAML file. Write the
+template, and fill in the title, description, contributors (e.g. the
+curator of the collection), the level (<code>owner</code> or
+<code>community</code>), and the DOIs of the published member
+records:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Write the collection metadata template</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">collectionFile</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">mainOutputDir</span>, <span class="st">"SOI_BirdScanMR1_collection.yaml"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/createCollectionMetadataTemplate.html">createCollectionMetadataTemplate</a></span><span class="op">(</span>filePath <span class="op">=</span> <span class="va">collectionFile</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">collectionID</span><span class="kw">:</span><span class="at"> SOI_BirdScanMR1</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="fu">level</span><span class="kw">:</span><span class="at"> owner</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="fu">members</span><span class="kw">:</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;campaign record ID&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> https://doi.org/10.5281/zenodo.&lt;campaign record ID&gt;</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="upload-the-collection">Upload the collection<a class="anchor" aria-label="anchor" href="#upload-the-collection"></a>
+</h3>
+<p><code><a href="../reference/uploadCollectionToZenodo.html">uploadCollectionToZenodo()</a></code> reads the latest version of
+each member from Zenodo, and creates a draft of the collection record.
+It also adds an <code>IsPartOf</code> link to the collection to each
+member, as an edit that is not published yet:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Upload the collection as draft to Zenodo</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">draft</span> <span class="op">=</span> <span class="fu"><a href="../reference/uploadCollectionToZenodo.html">uploadCollectionToZenodo</a></span><span class="op">(</span>metadata <span class="op">=</span> <span class="va">collectionFile</span><span class="op">)</span></span>
+<span><span class="va">draft</span><span class="op">$</span><span class="va">members</span></span>
+<span><span class="va">draft</span><span class="op">$</span><span class="va">conceptDoi</span></span></code></pre></div>
+<p>Links can only be added to records of your own Zenodo account.
+Members of other accounts (e.g. owner collections in the community
+collection) are listed in a warning; their owners can add the link with
+<code><a href="../reference/addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers()</a></code>.</p>
+</div>
+<div class="section level3">
+<h3 id="publish-the-collection-then-the-links">Publish the collection, then the links<a class="anchor" aria-label="anchor" href="#publish-the-collection-then-the-links"></a>
+</h3>
+<p>Check the draft on Zenodo and publish it. Then publish the
+<code>IsPartOf</code> links of the members:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Publish the IsPartOf links of the members</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="fu"><a href="../reference/linkCollectionMembers.html">linkCollectionMembers</a></span><span class="op">(</span>doi <span class="op">=</span> <span class="va">draft</span><span class="op">$</span><span class="va">doi</span>, publish <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Finally, add the DOI as <code>id</code> to the collection metadata
+file.</p>
+</div>
+<div class="section level3">
+<h3 id="add-campaigns-a-new-version-of-the-collection">Add campaigns: a new version of the collection<a class="anchor" aria-label="anchor" href="#add-campaigns-a-new-version-of-the-collection"></a>
+</h3>
+<p>To add (or remove) campaigns, update <code>members</code> in the
+collection metadata file and increase <code>version</code>. With the DOI
+of the collection as <code>id</code>,
+<code><a href="../reference/uploadCollectionToZenodo.html">uploadCollectionToZenodo()</a></code> creates a new version of the
+collection, whose <code>HasPart</code> links follow the new list of
+members. New members get their <code>IsPartOf</code> link; publish these
+with <code><a href="../reference/linkCollectionMembers.html">linkCollectionMembers()</a></code> after publishing the new
+version.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -14,7 +14,9 @@ given.
 - For a **published** record, the function opens an edit of the record
   and updates its metadata. With `publish = FALSE` (default), the edit
   stays open: check it on Zenodo and publish it there (or discard it).
-  With `publish = TRUE`, the edit is published directly.
+  With `publish = TRUE`, the edit is published directly. If the record
+  already has the related identifiers in an open edit (e.g. added
+  earlier with `publish = FALSE`), `publish = TRUE` publishes that edit.
 
 - For an **unpublished draft**, the metadata of the draft are updated.
   The draft is never published, also not with `publish = TRUE`.
@@ -73,10 +75,13 @@ record on Zenodo), `added` (number of related identifiers added) and
 
 Other write file functions:
 [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md),
+[`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md),
 [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md),
 [`createDataPackageMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.md),
+[`linkCollectionMembers()`](https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.md),
 [`saveMTR()`](https://birdscancommunity.github.io/birdscanR/reference/saveMTR.md),
 [`savePlotToFile()`](https://birdscancommunity.github.io/birdscanR/reference/savePlotToFile.md),
+[`uploadCollectionToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadCollectionToZenodo.md),
 [`uploadDataPackageToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.md),
 [`validateDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/validateDataPackage.md)
 

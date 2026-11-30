@@ -98,14 +98,20 @@ devtools::install_github("BirdScanCommunity/birdscanR")
   : Add Related Identifiers to a Zenodo Record
 - [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md)
   : compileData
+- [`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md)
+  : Create MR1 Collection Metadata Template
 - [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
   : Create MR1 Data Package
 - [`createDataPackageMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.md)
   : Create MR1 Data Package Metadata Template
+- [`linkCollectionMembers()`](https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.md)
+  : Link the Members of a Zenodo Collection to the Collection
 - [`saveMTR()`](https://birdscancommunity.github.io/birdscanR/reference/saveMTR.md)
   : saveMTR
 - [`savePlotToFile()`](https://birdscancommunity.github.io/birdscanR/reference/savePlotToFile.md)
   : savePlotToFile
+- [`uploadCollectionToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadCollectionToZenodo.md)
+  : Upload a Collection of MR1 Records to Zenodo
 - [`uploadDataPackageToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.md)
   : Upload MR1 Data Package to Zenodo
 - [`validateDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/validateDataPackage.md)

@@ -10,7 +10,9 @@ record is updated, whichever version's DOI (or the concept DOI) is given.
 For a published record, the function opens an edit of the record and
 updates its metadata. With publish = FALSE (default), the edit stays
 open: check it on Zenodo and publish it there (or discard it). With
-publish = TRUE, the edit is published directly.
+publish = TRUE, the edit is published directly. If the record already
+has the related identifiers in an open edit (e.g. added earlier with
+publish = FALSE), publish = TRUE publishes that edit.
 For an unpublished draft, the metadata of the draft are updated. The
 draft is never published, also not with publish = TRUE.
 
@@ -25,7 +27,9 @@ record is updated, whichever version's DOI (or the concept DOI) is given.
 For a published record, the function opens an edit of the record and
 updates its metadata. With publish = FALSE (default), the edit stays
 open: check it on Zenodo and publish it there (or discard it). With
-publish = TRUE, the edit is published directly.
+publish = TRUE, the edit is published directly. If the record already
+has the related identifiers in an open edit (e.g. added earlier with
+publish = FALSE), publish = TRUE publishes that edit.
 For an unpublished draft, the metadata of the draft are updated. The
 draft is never published, also not with publish = TRUE.
 
@@ -37,7 +41,7 @@ draft is never published, also not with publish = TRUE.
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9033</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9034</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +85,9 @@ record stay the same, so no new version is needed. The latest version of the
 record is updated, whichever version's DOI (or the concept DOI) is given.</p><ul><li><p>For a <strong>published</strong> record, the function opens an edit of the record and
 updates its metadata. With <code>publish = FALSE</code> (default), the edit stays
 open: check it on Zenodo and publish it there (or discard it). With
-<code>publish = TRUE</code>, the edit is published directly.</p></li>
+<code>publish = TRUE</code>, the edit is published directly. If the record already
+has the related identifiers in an open edit (e.g. added earlier with
+<code>publish = FALSE</code>), <code>publish = TRUE</code> publishes that edit.</p></li>
 <li><p>For an <strong>unpublished draft</strong>, the metadata of the draft are updated. The
 draft is never published, also not with <code>publish = TRUE</code>.</p></li>
 </ul></div>
@@ -140,10 +146,13 @@ record on Zenodo), <code>added</code> (number of related identifiers added) and
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other write file functions:
 <code><a href="compileData.html">compileData()</a></code>,
+<code><a href="createCollectionMetadataTemplate.html">createCollectionMetadataTemplate()</a></code>,
 <code><a href="createDataPackage.html">createDataPackage()</a></code>,
 <code><a href="createDataPackageMetadataTemplate.html">createDataPackageMetadataTemplate()</a></code>,
+<code><a href="linkCollectionMembers.html">linkCollectionMembers()</a></code>,
 <code><a href="saveMTR.html">saveMTR()</a></code>,
 <code><a href="savePlotToFile.html">savePlotToFile()</a></code>,
+<code><a href="uploadCollectionToZenodo.html">uploadCollectionToZenodo()</a></code>,
 <code><a href="uploadDataPackageToZenodo.html">uploadDataPackageToZenodo()</a></code>,
 <code><a href="validateDataPackage.html">validateDataPackage()</a></code></p></div>
     </div>

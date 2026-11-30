@@ -84,6 +84,31 @@
   was added to add related identifiers (e.g. `IsPartOf` links to
   collections) to the metadata of a Zenodo record without creating a new
   version. The edit is published only with `publish = TRUE`.
+- New functionality:
+  [`uploadCollectionToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadCollectionToZenodo.md)
+  was added to create a citable collection record on Zenodo, as a draft
+  with a reserved DOI, that groups published records: an owner
+  collection groups the MR1 data packages (campaigns) of one owner, the
+  community collection groups the owner collections. The collection
+  links to the concept DOI of each member (`HasPart`), holds a member
+  list (`members.csv`), and adds an `IsPartOf` link to each member (not
+  published). New versions follow the updated member list.
+  [`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md)
+  writes the YAML template for the collection metadata.
+- New functionality:
+  [`linkCollectionMembers()`](https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.md)
+  was added to add (and publish) the `IsPartOf` links from the members
+  of a collection to the collection, e.g. after publishing the
+  collection.
+- Improved functionality:
+  [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
+  with `publish = TRUE` now also publishes an open edit that already has
+  the related identifiers.
+- Bug fix: on the Zenodo sandbox,
+  [`uploadDataPackageToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.md)
+  wrote the reserved DOI with the prefix of Zenodo (10.5281) into the
+  data package, while the sandbox registers it with its test prefix
+  (10.5072). Reserved sandbox DOIs now get the 10.5072 prefix.
 - Improved functionality:
   [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
   now only includes blind times that overlap a selected measurement

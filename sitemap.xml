@@ -21,6 +21,7 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/computeDensity.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/computeMTR.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/convertTimeZone.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/createTimeRangeForPlot.html</loc></url>
@@ -43,6 +44,7 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/getTimeBinsTable.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/getVisibilityTable.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/index.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/linkCollectionMembers.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/loadManualBlindTimes.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/manualBlindTimes.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/mergeVisibilityAndManualBlindTimes.html</loc></url>
@@ -53,6 +55,7 @@
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/saveMTR.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/savePlotToFile.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/twilight.html</loc></url>
+<url><loc>https://birdscancommunity.github.io/birdscanR/reference/uploadCollectionToZenodo.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.html</loc></url>
 <url><loc>https://birdscancommunity.github.io/birdscanR/reference/validateDataPackage.html</loc></url>
 </urlset>
