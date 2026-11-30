@@ -4,10 +4,23 @@
 \alias{createDataPackageMetadataTemplate}
 \title{Create MR1 Data Package Metadata Template}
 \usage{
-createDataPackageMetadataTemplate(filePath, overwrite = FALSE)
+createDataPackageMetadataTemplate(
+  filePath,
+  dbExtract = NULL,
+  countryCode = NULL,
+  overwrite = FALSE
+)
 }
 \arguments{
 \item{filePath}{Path of the YAML file to write.}
+
+\item{dbExtract}{optional. Named list with the database tables extracted by
+\code{\link[=extractDbData]{extractDbData()}} (at least \code{siteData} and \code{echoData}), used to fill in the
+template.}
+
+\item{countryCode}{optional. Two-letter ISO country code of the site (e.g.
+\code{"CH"}), used for the campaign ID. Without it, the campaign ID is left empty
+(with a suggestion in a comment).}
 
 \item{overwrite}{logical. If \code{TRUE}, an existing file is overwritten. Default
 is \code{FALSE}.}
@@ -21,20 +34,46 @@ template with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords, contributors
 (with ORCID, affiliation, DataCite roles and embargo request type), related
 identifiers and suggested citation. Fill in the template and pass its path to
-the \code{metadata} argument of \code{\link[=createDataPackage]{createDataPackage()}}.
+the \code{metadata} argument of \code{\link[=createDataPackage]{createDataPackage()}}, and check it first with
+\code{\link[=checkDataPackageMetadata]{checkDataPackageMetadata()}}. To fill in the metadata in a form instead of
+a text editor, use \code{\link[=editDataPackageMetadata]{editDataPackageMetadata()}}.
+
+Without \code{dbExtract}, the template contains example values for the Sempach
+test dataset. With \code{dbExtract}, the values that can be derived from the data
+are filled in: campaign ID (\verb{<countryCode>_<site name>_<year(s)>}), title
+and description (site name and the period of the echo data) and owner (the
+customer of the site). The example contributor is removed, so the
+contributors must be filled in before the metadata pass the checks.
 }
 \examples{
 # Write the metadata template
 # ===========================================================================
 metadataFile = file.path(tempdir(), "CH_Sempach_2024_metadata.yaml")
 createDataPackageMetadataTemplate(filePath = metadataFile, overwrite = TRUE)
+
+# Write a template filled in from the data
+# ===========================================================================
+dbData = readRDS(system.file("extdata",
+  "CH_Sempach_2024_SEP24_25_DataExtract.rds",
+  package = "birdscanR"
+))
+createDataPackageMetadataTemplate(
+  filePath    = metadataFile,
+  dbExtract   = dbData,
+  countryCode = "CH",
+  overwrite   = TRUE
+)
+# Fill in the contributors, then check the file
+checkDataPackageMetadata(metadataFile)
 }
 \seealso{
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
+\code{\link{checkDataPackageMetadata}()},
 \code{\link{compileData}()},
 \code{\link{createCollectionMetadataTemplate}()},
 \code{\link{createDataPackage}()},
+\code{\link{editDataPackageMetadata}()},
 \code{\link{linkCollectionMembers}()},
 \code{\link{saveMTR}()},
 \code{\link{savePlotToFile}()},
