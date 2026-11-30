@@ -54,10 +54,12 @@ linkCollectionMembers(
 \seealso{
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
+\code{\link{checkDataPackageMetadata}()},
 \code{\link{compileData}()},
 \code{\link{createCollectionMetadataTemplate}()},
 \code{\link{createDataPackage}()},
 \code{\link{createDataPackageMetadataTemplate}()},
+\code{\link{editDataPackageMetadata}()},
 \code{\link{saveMTR}()},
 \code{\link{savePlotToFile}()},
 \code{\link{uploadCollectionToZenodo}()},

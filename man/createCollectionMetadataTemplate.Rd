@@ -33,9 +33,11 @@ createCollectionMetadataTemplate(filePath = metadataFile, overwrite = TRUE)
 \seealso{
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
+\code{\link{checkDataPackageMetadata}()},
 \code{\link{compileData}()},
 \code{\link{createDataPackage}()},
 \code{\link{createDataPackageMetadataTemplate}()},
+\code{\link{editDataPackageMetadata}()},
 \code{\link{linkCollectionMembers}()},
 \code{\link{saveMTR}()},
 \code{\link{savePlotToFile}()},

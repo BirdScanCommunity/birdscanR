@@ -5,8 +5,23 @@
 #' title, description, version, owner, licence, embargo, keywords, contributors
 #' (with ORCID, affiliation, DataCite roles and embargo request type), related
 #' identifiers and suggested citation. Fill in the template and pass its path to
-#' the `metadata` argument of [createDataPackage()].
+#' the `metadata` argument of [createDataPackage()], and check it first with
+#' [checkDataPackageMetadata()]. To fill in the metadata in a form instead of
+#' a text editor, use [editDataPackageMetadata()].
+#'
+#' Without `dbExtract`, the template contains example values for the Sempach
+#' test dataset. With `dbExtract`, the values that can be derived from the data
+#' are filled in: campaign ID (`<countryCode>_<site name>_<year(s)>`), title
+#' and description (site name and the period of the echo data) and owner (the
+#' customer of the site). The example contributor is removed, so the
+#' contributors must be filled in before the metadata pass the checks.
 #' @param filePath Path of the YAML file to write.
+#' @param dbExtract optional. Named list with the database tables extracted by
+#' [extractDbData()] (at least `siteData` and `echoData`), used to fill in the
+#' template.
+#' @param countryCode optional. Two-letter ISO country code of the site (e.g.
+#' `"CH"`), used for the campaign ID. Without it, the campaign ID is left empty
+#' (with a suggestion in a comment).
 #' @param overwrite logical. If `TRUE`, an existing file is overwritten. Default
 #' is `FALSE`.
 #'
@@ -18,18 +33,171 @@
 #' # ===========================================================================
 #' metadataFile = file.path(tempdir(), "CH_Sempach_2024_metadata.yaml")
 #' createDataPackageMetadataTemplate(filePath = metadataFile, overwrite = TRUE)
-createDataPackageMetadataTemplate = function(filePath, overwrite = FALSE) {
+#'
+#' # Write a template filled in from the data
+#' # ===========================================================================
+#' dbData = readRDS(system.file("extdata",
+#'   "CH_Sempach_2024_SEP24_25_DataExtract.rds",
+#'   package = "birdscanR"
+#' ))
+#' createDataPackageMetadataTemplate(
+#'   filePath    = metadataFile,
+#'   dbExtract   = dbData,
+#'   countryCode = "CH",
+#'   overwrite   = TRUE
+#' )
+#' # Fill in the contributors, then check the file
+#' checkDataPackageMetadata(metadataFile)
+createDataPackageMetadataTemplate = function(filePath, dbExtract = NULL, countryCode = NULL, overwrite = FALSE) {
   if (!is.character(filePath) || length(filePath) != 1) {
     stop("'filePath' must be a single character string.")
   }
   if (file.exists(filePath) && !isTRUE(overwrite)) {
     stop(paste0("'filePath' already exists: ", filePath, ". Use 'overwrite = TRUE' to replace it."))
   }
+  if (!is.null(countryCode) && (!is.character(countryCode) || length(countryCode) != 1 ||
+    !grepl("^[A-Za-z]{2}$", countryCode))) {
+    stop("'countryCode' must be a two-letter ISO country code, e.g. 'CH', or NULL.")
+  }
   templatePath = system.file("extdata", "dataPackage", "metadataTemplate.yaml",
     package = "birdscanR"
   )
-  file.copy(templatePath, filePath, overwrite = TRUE)
+  if (is.null(dbExtract)) {
+    file.copy(templatePath, filePath, overwrite = TRUE)
+    return(invisible(filePath))
+  }
+  if (!is.list(dbExtract) || !is.data.frame(dbExtract$siteData) || !is.data.frame(dbExtract$echoData)) {
+    stop("'dbExtract' must be a list with the data frames 'siteData' and 'echoData', created by extractDbData().")
+  }
+  lines = readLines(templatePath, encoding = "UTF-8")
+  lines = sub(
+    "^# The values below are an example for the Sempach test dataset; replace them\\.$",
+    "# Values derived from the data are filled in; check them and fill in the rest.",
+    lines
+  )
+  values = .derivedPackageMetadata(dbExtract, countryCode)
+  comments = attr(values, "comments")
+  for (key in names(values)) {
+    lines = .setYamlValue(lines, key, values[[key]], comments[[key]])
+  }
+  writeLines(enc2utf8(lines), filePath, useBytes = TRUE)
+  if (is.null(values$campaignID)) {
+    message("Fill in 'campaignID' (no 'countryCode' given) and the contributors in ", filePath, ".")
+  } else {
+    message("Fill in the contributors in ", filePath, " and check the other values.")
+  }
   invisible(filePath)
+}
+
+#' Check MR1 Data Package or Collection Metadata
+#' @author Birgen Haest
+#' @description [checkDataPackageMetadata()] checks a metadata file (or list)
+#' before it is used, and lists all problems at once: the metadata of a data
+#' package (see [createDataPackageMetadataTemplate()] and [createDataPackage()])
+#' or, if it has a `collectionID`, of a collection (see
+#' [createCollectionMetadataTemplate()] and [uploadCollectionToZenodo()]).
+#' These are the same checks that [createDataPackage()] and
+#' [uploadCollectionToZenodo()] run before they start.
+#' @param metadata path to a YAML file, or a named list with the same structure.
+#'
+#' @return A character vector with the problems found (empty if none),
+#' invisibly. The problems are also shown as message.
+#' @family write file functions
+#' @export
+#' @examples
+#' # Check the example metadata template
+#' # ===========================================================================
+#' checkDataPackageMetadata(system.file("extdata", "dataPackage", "metadataTemplate.yaml",
+#'   package = "birdscanR"
+#' ))
+checkDataPackageMetadata = function(metadata) {
+  md = .readPackageMetadata(metadata)
+  isCollection = !is.null(md$collectionID)
+  problems = if (isCollection) .checkCollectionMetadata(md) else .checkPackageMetadata(md)
+  what = if (isCollection) "collection" else "data package"
+  if (length(problems) == 0) {
+    message("The ", what, " metadata are valid.")
+  } else {
+    message(
+      "The ", what, " metadata are not valid:\n",
+      paste0("- ", problems, collapse = "\n")
+    )
+  }
+  invisible(problems)
+}
+
+#' Package metadata that can be derived from a database extract
+#' @param dbExtract list with siteData and echoData
+#' @param countryCode two-letter country code or NULL
+#' @return named list of values for the template (NULL: leave empty)
+#' @noRd
+.derivedPackageMetadata = function(dbExtract, countryCode) {
+  site = dbExtract$siteData[1, , drop = FALSE]
+  siteName = if (!is.null(site$siteName) && !is.na(site$siteName)) as.character(site$siteName) else "Unknown site"
+  siteCode = gsub("[^A-Za-z0-9]", "", iconv(siteName, to = "ASCII//TRANSLIT", sub = ""))
+  timeColumn = if ("time_stamp_targetTZ" %in% names(dbExtract$echoData)) "time_stamp_targetTZ" else NULL
+  if (is.null(timeColumn) || nrow(dbExtract$echoData) == 0) {
+    stop("'dbExtract$echoData' must contain echoes with 'time_stamp_targetTZ'.")
+  }
+  timeRange = range(dbExtract$echoData[[timeColumn]], na.rm = TRUE)
+  tz = attr(dbExtract$echoData[[timeColumn]], "tzone") %||% ""
+  days = format(timeRange, "%Y-%m-%d", tz = tz)
+  years = unique(format(timeRange, "%Y", tz = tz))
+  yearLabel = paste(years, collapse = "-")
+  place = paste0(siteName, if (!is.null(countryCode)) paste0(" (", toupper(countryCode), ")"))
+  siteDesc = if (!is.null(site$siteDesc) && !is.na(site$siteDesc) && site$siteDesc != siteName) paste0(" (", site$siteDesc, ")") else ""
+  customer = if (!is.null(site$customer) && !is.na(site$customer) && nzchar(site$customer)) as.character(site$customer) else NULL
+
+  out = list(
+    campaignID = if (!is.null(countryCode)) paste(toupper(countryCode), siteCode, yearLabel, sep = "_"),
+    title = paste0("BirdScan MR1 radar data, ", place, ", ", yearLabel),
+    description = paste0(
+      "Echo data recorded with a BirdScan MR1 vertical-looking radar at ", siteName, siteDesc,
+      " from ", days[1], " to ", days[2], ", with measurement protocols, blind times, ",
+      "sunrise/sunset times and radar/site parameters. Created with the R package birdscanR."
+    ),
+    contributors = NULL
+  )
+  if (!is.null(customer)) {
+    out$owner = list(name = customer)
+    # Keep the ROR of the template owner if it is the same organisation
+    if (identical(customer, "Swiss Ornithological Institute")) out$owner$ror = "https://ror.org/03mcsbr76"
+  }
+  attr(out, "comments") = list(
+    campaignID = if (is.null(countryCode)) paste0("# e.g. XX_", siteCode, "_", yearLabel, " (XX: country code)"),
+    contributors = c(
+      "  # - title: Full Name",
+      "  #   givenName: Given",
+      "  #   familyName: Family",
+      "  #   path: https://orcid.org/0000-0000-0000-0000",
+      "  #   organization: Affiliation",
+      "  #   roles: [ContactPerson]",
+      "  #   embargoRequestType: 1"
+    )
+  )
+  out
+}
+
+#' Replace the value of a top-level key in the lines of a YAML file
+#' @description The key line and its indented lines are replaced; comment
+#' lines above the key are kept.
+#' @param lines character vector with the lines of the YAML file
+#' @param key top-level key
+#' @param value new value; NULL leaves the key empty
+#' @param comments optional lines added after the key
+#' @return character vector
+#' @noRd
+.setYamlValue = function(lines, key, value, comments = NULL) {
+  start = grep(paste0("^", key, ":"), lines)
+  if (length(start) != 1) stop(paste0("Key '", key, "' not found once in the template."))
+  end = start
+  while (end < length(lines) && grepl("^[ \t]+\\S", lines[end + 1])) end = end + 1
+  new = if (is.null(value)) {
+    paste0(key, ":")
+  } else {
+    sub("\n$", "", strsplit(yaml::as.yaml(stats::setNames(list(value), key), line.sep = "\n"), "\n")[[1]])
+  }
+  c(lines[seq_len(start - 1)], new, comments, lines[-seq_len(end)])
 }
 
 # Allowed values for package-level metadata

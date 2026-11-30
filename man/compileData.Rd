@@ -91,9 +91,11 @@ e.g. time frame, pulse type.
 \seealso{
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
+\code{\link{checkDataPackageMetadata}()},
 \code{\link{createCollectionMetadataTemplate}()},
 \code{\link{createDataPackage}()},
 \code{\link{createDataPackageMetadataTemplate}()},
+\code{\link{editDataPackageMetadata}()},
 \code{\link{linkCollectionMembers}()},
 \code{\link{saveMTR}()},
 \code{\link{savePlotToFile}()},
