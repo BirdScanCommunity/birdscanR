@@ -50,7 +50,8 @@
 
 #' Send a request to the Zenodo REST API
 #' @param url request URL
-#' @param token Zenodo personal access token
+#' @param token Zenodo personal access token, or NULL for anonymous requests
+#' (public records only)
 #' @param method HTTP method
 #' @param json list sent as JSON body, or NULL
 #' @param file path of a file sent as body, or NULL
@@ -58,7 +59,7 @@
 #' @noRd
 .zenodoRequest = function(url, token, method = "GET", json = NULL, file = NULL) {
   req = httr2::request(url)
-  req = httr2::req_auth_bearer_token(req, token)
+  if (!is.null(token)) req = httr2::req_auth_bearer_token(req, token)
   req = httr2::req_method(req, method)
   req = httr2::req_user_agent(req, paste0("birdscanR/", utils::packageVersion("birdscanR")))
   if (!is.null(json)) req = httr2::req_body_json(req, json, auto_unbox = TRUE, null = "null", digits = NA)
@@ -69,6 +70,32 @@
     return(list())
   }
   httr2::resp_body_json(resp)
+}
+
+#' Get the Zenodo token for reading, if any
+#' @description Public records can be read without token; a token gives
+#' access to restricted files of your own records.
+#' @return token, or NULL
+#' @noRd
+.zenodoReadToken = function(token, sandbox) {
+  if (is.null(token)) {
+    token = Sys.getenv(if (sandbox) "ZENODO_SANDBOX_TOKEN" else "ZENODO_TOKEN")
+  }
+  if (is.character(token) && length(token) == 1 && nzchar(token)) token else NULL
+}
+
+#' Download a file from Zenodo
+#' @param url download URL (`links$self` of a record file)
+#' @param token Zenodo token, or NULL
+#' @param path local file path
+#' @noRd
+.zenodoDownload = function(url, token, path) {
+  req = httr2::request(url)
+  if (!is.null(token)) req = httr2::req_auth_bearer_token(req, token)
+  req = httr2::req_user_agent(req, paste0("birdscanR/", utils::packageVersion("birdscanR")))
+  req = httr2::req_error(req, body = function(resp) .zenodoErrorMessage(resp))
+  httr2::req_perform(req, path = path)
+  invisible(path)
 }
 
 #' Extract the error message(s) from a Zenodo API response

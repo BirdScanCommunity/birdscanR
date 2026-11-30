@@ -46,6 +46,12 @@ manualVisibilityTable = getManualVisibilityTable(dbConnection)
 }
 
 }
+\seealso{
+Other read file functions: 
+\code{\link{citeDataPackages}()},
+\code{\link{mergeDataPackages}()},
+\code{\link{readDataPackageFromZenodo}()}
+}
 \author{
 Baptiste Schmid, Birgen Haest
 }
