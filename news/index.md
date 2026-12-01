@@ -152,6 +152,17 @@
   manual blind times can be added to those of the package with
   `manualBlindTimes`. The new argument `blindTimes` takes blind times
   that were already merged, e.g. saved with `saveBlindTimes = TRUE`.
+- Bug fix:
+  [`computeMTR()`](https://birdscancommunity.github.io/birdscanR/reference/computeMTR.md),
+  [`computeDensity()`](https://birdscancommunity.github.io/birdscanR/reference/computeDensity.md)
+  and
+  [`createVPTS()`](https://birdscancommunity.github.io/birdscanR/reference/createVPTS.md)
+  dropped the last day of the requested time range, because the time
+  bins ended at the start of the day 2 days before the last
+  sunrise/sunset date instead of at its end (the sunrise/sunset data of
+  [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md)
+  run until 2 days after the data). The whole time range is now
+  computed, also for existing database extracts.
 - Improved functionality:
   [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   with `publish = TRUE` now also publishes an open edit that already has
