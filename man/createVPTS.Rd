@@ -23,7 +23,10 @@ createVPTS(
   saveBlindTimes = FALSE,
   blindTimesOutputDir = getwd(),
   blindTimeAsMtrZero = NULL,
-  propObsTimeCutoff = 0.2
+  propObsTimeCutoff = 0.2,
+  blindTimes = NULL,
+  dataPackage = NULL,
+  campaignID = NULL
 )
 }
 \arguments{
@@ -63,7 +66,7 @@ function \code{\link[=filterProtocolData]{filterProtocolData()}}.}
 created by \code{\link[=extractDbData]{extractDbData()}}.}
 
 \item{siteData}{A data frame holding the site table, as extracted with
-\code{\link[=extractDbData]{extractDbData()}} or \code{\link[=getSiteTable]{getSiteTable()}}.}
+\code{\link[=extractDbData]{extractDbData()}} or \code{\link[=getSiteTable]{getSiteTable()}}. Not needed with \code{dataPackage}.}
 
 \item{sunriseSunset}{dataframe with sunrise/sunset, and civil and nautical
 dawn/dusk. Computed with \code{\link[=twilight]{twilight()}}.}
@@ -82,9 +85,29 @@ which should be treated as observation time with MTR zero.}
 
 \item{propObsTimeCutoff}{numeric between 0 and 1. Time bins with a proportional
 observation time smaller than \code{propObsTimeCutoff} are set to NA.}
+
+\item{blindTimes}{optional. Data frame with blind times that were already
+merged (columns \code{start_targetTZ}, \code{stop_targetTZ} and \code{type}), e.g. as saved
+with \code{saveBlindTimes = TRUE}. If given, \code{visibilityData} and
+\code{manualBlindTimes} are not used.}
+
+\item{dataPackage}{optional. An MR1 data package (see \code{\link[=createDataPackage]{createDataPackage()}}
+and \code{\link[=readDataPackageFromZenodo]{readDataPackageFromZenodo()}}), or the path of its folder or
+\code{datapackage.json}. If given, the echoes, protocols, blind times, site and
+time zone are taken from the package, and \code{dbName}, \code{echoes},
+\code{protocolData}, \code{visibilityData}, \code{sunriseSunset} and \code{timeZone} are not
+needed; \code{timeRange} defaults to the period of the data. The sunrise/sunset
+times are computed from the site coordinates. \code{manualBlindTimes} can be
+given to add manual blind times to those already in the package. For a
+merged package with several campaigns, the result is computed for each
+campaign and returned as a named list.}
+
+\item{campaignID}{optional. With a merged \code{dataPackage}: the campaign(s) to
+compute. Default: all campaigns.}
 }
 \value{
-File path to the created VPTS CSV file.
+File path to the created VPTS CSV file (for a merged \code{dataPackage}:
+a named list with the file of each campaign).
 }
 \description{
 This function creates VPTS CSV output files in line with the

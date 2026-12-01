@@ -11,9 +11,10 @@
 #' files to be stored. The function will create a subdirectory called "vpts"
 #' within the specified `outputDir`.
 #' @param siteData A data frame holding the site table, as extracted with
-#' [extractDbData()] or [getSiteTable()].
+#' [extractDbData()] or [getSiteTable()]. Not needed with `dataPackage`.
 #'
-#' @return File path to the created VPTS CSV file.
+#' @return File path to the created VPTS CSV file (for a merged `dataPackage`:
+#' a named list with the file of each campaign).
 #' @family manipulation functions
 #' @export
 #'
@@ -78,7 +79,15 @@ createVPTS = function(dbName,
                       saveBlindTimes = FALSE,
                       blindTimesOutputDir = getwd(),
                       blindTimeAsMtrZero = NULL,
-                      propObsTimeCutoff = 0.2) {
+                      propObsTimeCutoff = 0.2,
+                      blindTimes = NULL,
+                      dataPackage = NULL,
+                      campaignID = NULL) {
+  # Data package as input: run per campaign with the data of the package
+  # =============================================================================
+  if (!is.null(dataPackage)) {
+    return(.runOnDataPackage(createVPTS, match.call(), parent.frame()))
+  }
   # Check if there is at least one echo in the echo dataset
   # =============================================================================
   if (nrow(echoes) == 0) {
@@ -122,11 +131,13 @@ createVPTS = function(dbName,
   # compute blindtimes
   # =============================================================================
   message("Calculating blind times..")
-  blindTimes = mergeVisibilityAndManualBlindTimes(
-    visibilityData = visibilityData,
-    manualBlindTimes = manualBlindTimes,
-    protocolData = protocolData
-  )
+  if (is.null(blindTimes)) {
+    blindTimes = mergeVisibilityAndManualBlindTimes(
+      visibilityData = visibilityData,
+      manualBlindTimes = manualBlindTimes,
+      protocolData = protocolData
+    )
+  }
 
   # Save blind times to file, if requested
   # =============================================================================
