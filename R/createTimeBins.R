@@ -60,7 +60,12 @@ createTimeBins = function(timeRange,
 
   # Check whether requested time range is within the sunriseSunset data
   # ============================================================================
-  if (as.Date(timeRange[1]) < (as.Date(sunriseSunset$date[1]) + 1)) {
+  # twilight() computes the sunrise/sunset times from 1 day before until 2 days
+  # after the data, so the time range may run until the end of the day 2 days
+  # before the last date (the night of that day ends the next morning)
+  firstDate = as.Date(sunriseSunset$date[1], tz = timeZone)
+  lastDate = as.Date(sunriseSunset$date[nrow(sunriseSunset)], tz = timeZone)
+  if (as.Date(timeRange[1], tz = timeZone) < (firstDate + 1)) {
     warning(paste0(
       "'createTimeBins()' was called with an input time range that starts ",
       "earlier than 1 day after the first sunrise/sunset in the sunriseSunset dataset. ",
@@ -69,14 +74,14 @@ createTimeBins = function(timeRange,
     ))
     timeRange[1] = sunriseSunset$date[1] + (60 * 60 * 24)
   }
-  if (as.Date(timeRange[2]) >= (as.Date(sunriseSunset$date[nrow(sunriseSunset)]) - 2)) {
+  if (as.Date(timeRange[2], tz = timeZone) > (lastDate - 2)) {
     warning(paste0(
       "'createTimeBins()' was called with an input time range that ends ",
-      "later than 2 days before the last sunrise/sunset in the sunriseSunset dataset. ",
-      "The end of the timerange was adjusted to the last date in the ",
-      "sunriseSunset dataset - 2 days."
+      "later than the end of the day 2 days before the last sunrise/sunset in the ",
+      "sunriseSunset dataset. The end of the timerange was adjusted to the end ",
+      "of that day."
     ))
-    timeRange[2] = sunriseSunset$date[nrow(sunriseSunset)] - (60 * 60 * 24 * 2)
+    timeRange[2] = sunriseSunset$date[nrow(sunriseSunset)] - (60 * 60 * 24)
   }
 
   # Create day/night timeBins, if requested

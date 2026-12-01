@@ -34,12 +34,9 @@ mtrSettings = list(
 runMTR = function(...) suppressMessages(suppressWarnings(do.call(computeMTR, c(list(...), mtrSettings))))
 
 test_that("computeMTR() on a data package gives the MTR of the database extract", {
-  # Same sunrise/sunset times as computed for the package (one day longer than
-  # in the extract, so that the last day is computed too)
-  sunriseSunset = birdscanR:::.dataPackageCampaigns(manualDir)[[1]]$sunriseSunset
   fromExtract = runMTR(
     dbName = "CH_Sempach_2024", echoes = dbData$echoData, timeZone = "Etc/GMT0",
-    sunriseSunset = sunriseSunset, protocolData = dbData$protocolData,
+    sunriseSunset = dbData$sunriseSunset, protocolData = dbData$protocolData,
     visibilityData = dbData$visibilityData, manualBlindTimes = cManualBlindTimes
   )
   fromPackage = runMTR(dataPackage = manualDir)
