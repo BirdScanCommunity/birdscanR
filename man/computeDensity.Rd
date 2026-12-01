@@ -25,7 +25,10 @@ computeDensity(
   propObsTimeCutoff = 0,
   computePerDayNight = FALSE,
   computePerDayCrepusculeNight = FALSE,
-  computeAltitudeDistribution = TRUE
+  computeAltitudeDistribution = TRUE,
+  blindTimes = NULL,
+  dataPackage = NULL,
+  campaignID = NULL
 )
 }
 \arguments{
@@ -110,9 +113,29 @@ Default = FALSE.}
 \item{computeAltitudeDistribution}{logical, TRUE: compute the mean height and
 altitude distribution of density for the pre-defined quantiles 0.05, 0.25, 0.5,
 0.75, 0.95}
+
+\item{blindTimes}{optional. Data frame with blind times that were already
+merged (columns \code{start_targetTZ}, \code{stop_targetTZ} and \code{type}), e.g. as saved
+with \code{saveBlindTimes = TRUE}. If given, \code{visibilityData} and
+\code{manualBlindTimes} are not used.}
+
+\item{dataPackage}{optional. An MR1 data package (see \code{\link[=createDataPackage]{createDataPackage()}}
+and \code{\link[=readDataPackageFromZenodo]{readDataPackageFromZenodo()}}), or the path of its folder or
+\code{datapackage.json}. If given, the echoes, protocols, blind times, site and
+time zone are taken from the package, and \code{dbName}, \code{echoes},
+\code{protocolData}, \code{visibilityData}, \code{sunriseSunset} and \code{timeZone} are not
+needed; \code{timeRange} defaults to the period of the data. The sunrise/sunset
+times are computed from the site coordinates. \code{manualBlindTimes} can be
+given to add manual blind times to those already in the package. For a
+merged package with several campaigns, the result is computed for each
+campaign and returned as a named list.}
+
+\item{campaignID}{optional. With a merged \code{dataPackage}: the campaign(s) to
+compute. Default: all campaigns.}
 }
 \value{
-Density
+Density (for a merged \code{dataPackage}: a named list with the
+result of each campaign)
 }
 \description{
 This function will estimate the density (expressed as #objects / km3)

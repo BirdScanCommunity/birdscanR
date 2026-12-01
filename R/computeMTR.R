@@ -64,8 +64,25 @@
 #' @param computeAltitudeDistribution logical, TRUE: compute the mean height and
 #' altitude distribution of MTR for the pre-defined quantiles 0.05, 0.25, 0.5,
 #' 0.75, 0.95
+#' @param blindTimes optional. Data frame with blind times that were already
+#' merged (columns `start_targetTZ`, `stop_targetTZ` and `type`), e.g. as saved
+#' with `saveBlindTimes = TRUE`. If given, `visibilityData` and
+#' `manualBlindTimes` are not used.
+#' @param dataPackage optional. An MR1 data package (see [createDataPackage()]
+#' and [readDataPackageFromZenodo()]), or the path of its folder or
+#' `datapackage.json`. If given, the echoes, protocols, blind times, site and
+#' time zone are taken from the package, and `dbName`, `echoes`,
+#' `protocolData`, `visibilityData`, `sunriseSunset` and `timeZone` are not
+#' needed; `timeRange` defaults to the period of the data. The sunrise/sunset
+#' times are computed from the site coordinates. `manualBlindTimes` can be
+#' given to add manual blind times to those already in the package. For a
+#' merged package with several campaigns, the result is computed for each
+#' campaign and returned as a named list.
+#' @param campaignID optional. With a merged `dataPackage`: the campaign(s) to
+#' compute. Default: all campaigns.
 #'
-#' @return Migration Traffic Rates
+#' @return Migration Traffic Rates (for a merged `dataPackage`: a named list with the
+#' result of each campaign)
 #' @family manipulation functions
 #' @export
 #'
@@ -134,7 +151,15 @@ computeMTR = function(dbName,
                       propObsTimeCutoff = 0,
                       computePerDayNight = FALSE,
                       computePerDayCrepusculeNight = FALSE,
-                      computeAltitudeDistribution = TRUE) {
+                      computeAltitudeDistribution = TRUE,
+                      blindTimes = NULL,
+                      dataPackage = NULL,
+                      campaignID = NULL) {
+  # Data package as input: run per campaign with the data of the package
+  # =============================================================================
+  if (!is.null(dataPackage)) {
+    return(.runOnDataPackage(computeMTR, match.call(), parent.frame()))
+  }
   # Check whether only one of the options of computePerDayCrepusculeNight and
   #  computePerDayNight has been chosen
   # =============================================================================
@@ -205,11 +230,13 @@ computeMTR = function(dbName,
   # compute blindtimes
   # =====================================================================
   message("Calculating blind times..")
-  blindTimes = mergeVisibilityAndManualBlindTimes(
-    visibilityData = visibilityData,
-    manualBlindTimes = manualBlindTimes,
-    protocolData = protocolData
-  )
+  if (is.null(blindTimes)) {
+    blindTimes = mergeVisibilityAndManualBlindTimes(
+      visibilityData = visibilityData,
+      manualBlindTimes = manualBlindTimes,
+      protocolData = protocolData
+    )
+  }
 
   # Save blind times to file, if requested
   # =============================================================================

@@ -304,16 +304,7 @@ createDataPackage = function(dbExtract,
   )
   timesInd = (blindTimes$start_targetTZ < stopTime) &
     (blindTimes$stop_targetTZ > startTime)
-  blindTimes = blindTimes[timesInd, c("type", "start_targetTZ", "stop_targetTZ")]
-  blindTimes$type = as.character(blindTimes$type)
-  blindTimes$protocolID = vapply(seq_len(nrow(blindTimes)), function(i) {
-    overlap = which((protocolDataSubset$startTime_targetTZ < blindTimes$stop_targetTZ[i]) &
-      (protocolDataSubset$stopTime_targetTZ > blindTimes$start_targetTZ[i]))
-    if (length(overlap) == 0) NA_integer_ else as.integer(protocolDataSubset$protocolID[overlap[1]])
-  }, integer(1))
-  # Drop blind times outside the selected protocols (e.g. those of pulse types
-  # that were filtered out); they do not affect the observation time
-  blindTimes = blindTimes[!is.na(blindTimes$protocolID), ]
+  blindTimes = .linkBlindTimesToProtocols(blindTimes[timesInd, ], protocolDataSubset)
 
   # Filter twilight data
   # ============================================================================
@@ -441,4 +432,23 @@ createDataPackage = function(dbExtract,
   }
 
   return(dataPackage)
+}
+
+#' Link blind times to the protocols they fall in
+#' @description Keeps the columns type, start_targetTZ and stop_targetTZ, adds
+#' protocolID, and drops blind times outside the protocols (e.g. those of pulse
+#' types that were filtered out); they do not affect the observation time.
+#' @param blindTimes data frame with blind times
+#' @param protocolData data frame with the protocols
+#' @return data frame
+#' @noRd
+.linkBlindTimesToProtocols = function(blindTimes, protocolData) {
+  blindTimes = blindTimes[, c("type", "start_targetTZ", "stop_targetTZ")]
+  blindTimes$type = as.character(blindTimes$type)
+  blindTimes$protocolID = vapply(seq_len(nrow(blindTimes)), function(i) {
+    overlap = which((protocolData$startTime_targetTZ < blindTimes$stop_targetTZ[i]) &
+      (protocolData$stopTime_targetTZ > blindTimes$start_targetTZ[i]))
+    if (length(overlap) == 0) NA_integer_ else as.integer(protocolData$protocolID[overlap[1]])
+  }, integer(1))
+  blindTimes[!is.na(blindTimes$protocolID), ]
 }

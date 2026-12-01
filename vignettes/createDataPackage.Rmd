@@ -661,6 +661,50 @@ merged = mergeDataPackages(list(day1, day2))
 table(frictionless::read_resource(merged, "echo_data")$campaignID)
 ```
 
+## Compute MTR, density and VPTS
+
+`computeMTR()`, `computeDensity()` and `createVPTS()` take a data package
+directly with the argument `dataPackage`: a package read from Zenodo or from
+disk, a merged package, or the path of a package folder. The echoes,
+protocols, blind times, site and time zone then come from the package, so you
+only set the computation itself. The time range defaults to the period of the
+data, and the sunrise/sunset times are computed from the site coordinates.
+```{r}
+# Compute the MTR from a data package
+# =============================================================================
+mtr = computeMTR(
+  dataPackage                 = packageDir,
+  classSelection              = c("passerine_type", "insect"),
+  altitudeRange               = c(25, 1025),
+  altitudeBinSize             = 100,
+  timeBinDuration_sec         = 3600,
+  computeAltitudeDistribution = FALSE
+)
+head(mtr[, c("timeChunkBegin", "altitudeChunkBegin", "mtr.passerine_type", "mtr.insect")])
+```
+
+The blind times of a data package already include the manual blind times
+given when it was created. You can add more with `manualBlindTimes`, e.g. a
+period with clutter that you only noticed later. The parts that are already
+manual blind times in the package are not added twice.
+
+A merged package is computed for each campaign separately, and the result is
+a list with one element per campaign. Use `campaignID` to compute only some of
+them:
+```{r}
+# Compute the MTR for each campaign of a merged data package
+# =============================================================================
+mtrPerCampaign = computeMTR(
+  dataPackage                 = merged,
+  classSelection              = c("passerine_type", "insect"),
+  altitudeRange               = c(25, 1025),
+  altitudeBinSize             = 100,
+  timeBinDuration_sec         = 3600,
+  computeAltitudeDistribution = FALSE
+)
+names(mtrPerCampaign)
+```
+
 ## Cite the data
 
 `citeDataPackages()` gives the references for the data packages you used. It
