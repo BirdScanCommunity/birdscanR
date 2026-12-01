@@ -64,10 +64,9 @@
       blindTimes = d$blind_times,
       siteData = d$site_data,
       # The package holds the sunrise/sunset times of its own days only; the
-      # computations need some days around them (createTimeBins() ends the
-      # time range 2 days before the last date), so they are computed again
+      # computations need some days around them, so they are computed again
       sunriseSunset = twilight(
-        timeRange = c(measured[1], measured[2] + 86400),
+        timeRange = measured,
         latLon = c(site$latitude, site$longitude),
         timeZone = targetTZ
       ),
