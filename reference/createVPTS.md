@@ -27,7 +27,10 @@ createVPTS(
   saveBlindTimes = FALSE,
   blindTimesOutputDir = getwd(),
   blindTimeAsMtrZero = NULL,
-  propObsTimeCutoff = 0.2
+  propObsTimeCutoff = 0.2,
+  blindTimes = NULL,
+  dataPackage = NULL,
+  campaignID = NULL
 )
 ```
 
@@ -98,6 +101,7 @@ createVPTS(
   [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md)
   or
   [`getSiteTable()`](https://birdscancommunity.github.io/birdscanR/reference/getSiteTable.md).
+  Not needed with `dataPackage`.
 
 - sunriseSunset:
 
@@ -130,9 +134,38 @@ createVPTS(
   numeric between 0 and 1. Time bins with a proportional observation
   time smaller than `propObsTimeCutoff` are set to NA.
 
+- blindTimes:
+
+  optional. Data frame with blind times that were already merged
+  (columns `start_targetTZ`, `stop_targetTZ` and `type`), e.g. as saved
+  with `saveBlindTimes = TRUE`. If given, `visibilityData` and
+  `manualBlindTimes` are not used.
+
+- dataPackage:
+
+  optional. An MR1 data package (see
+  [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
+  and
+  [`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)),
+  or the path of its folder or `datapackage.json`. If given, the echoes,
+  protocols, blind times, site and time zone are taken from the package,
+  and `dbName`, `echoes`, `protocolData`, `visibilityData`,
+  `sunriseSunset` and `timeZone` are not needed; `timeRange` defaults to
+  the period of the data. The sunrise/sunset times are computed from the
+  site coordinates. `manualBlindTimes` can be given to add manual blind
+  times to those already in the package. For a merged package with
+  several campaigns, the result is computed for each campaign and
+  returned as a named list.
+
+- campaignID:
+
+  optional. With a merged `dataPackage`: the campaign(s) to compute.
+  Default: all campaigns.
+
 ## Value
 
-File path to the created VPTS CSV file.
+File path to the created VPTS CSV file (for a merged `dataPackage`: a
+named list with the file of each campaign).
 
 ## See also
 
@@ -199,6 +232,6 @@ vptsDir = createVPTS(
 #> 35 echoes above the defined altitude range, thus excldued from the VPTS calculation.
 #> Computing densities in each time-altitude bin..
 #> Computing number of animals (n_dbz,), number of birds with speed and direction values (n)mean flux directon (dd, NOTE: not mean circular direction, but  mean flux direction taking into account individuals' flight speeds), mean flux speeds (ff, NOTE: not mean ground speed of the individual birds but speed flux size taking into account individual's directions), mean u and v components and mtr-weighted average rcs (rcs) of animal movements in each time-altitude bin..
-#> Writing daily VPTS csv files to /tmp/RtmpwbGa0R/vpts..
+#> Writing daily VPTS csv files to /tmp/Rtmpg6hKDg/vpts..
 # }
 ```

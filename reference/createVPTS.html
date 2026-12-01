@@ -15,7 +15,7 @@ density calculation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9036</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9037</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,10 @@ density calculation.</p>
 <span>  saveBlindTimes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  blindTimesOutputDir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  blindTimeAsMtrZero <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  propObsTimeCutoff <span class="op">=</span> <span class="fl">0.2</span></span>
+<span>  propObsTimeCutoff <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>  blindTimes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dataPackage <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  campaignID <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -144,7 +147,7 @@ created by <code><a href="extractDbData.html">extractDbData()</a></code>.</p></d
 
 <dt id="arg-sitedata">siteData<a class="anchor" aria-label="anchor" href="#arg-sitedata"></a></dt>
 <dd><p>A data frame holding the site table, as extracted with
-<code><a href="extractDbData.html">extractDbData()</a></code> or <code><a href="getSiteTable.html">getSiteTable()</a></code>.</p></dd>
+<code><a href="extractDbData.html">extractDbData()</a></code> or <code><a href="getSiteTable.html">getSiteTable()</a></code>. Not needed with <code>dataPackage</code>.</p></dd>
 
 
 <dt id="arg-sunrisesunset">sunriseSunset<a class="anchor" aria-label="anchor" href="#arg-sunrisesunset"></a></dt>
@@ -176,10 +179,36 @@ which should be treated as observation time with MTR zero.</p></dd>
 <dd><p>numeric between 0 and 1. Time bins with a proportional
 observation time smaller than <code>propObsTimeCutoff</code> are set to NA.</p></dd>
 
+
+<dt id="arg-blindtimes">blindTimes<a class="anchor" aria-label="anchor" href="#arg-blindtimes"></a></dt>
+<dd><p>optional. Data frame with blind times that were already
+merged (columns <code>start_targetTZ</code>, <code>stop_targetTZ</code> and <code>type</code>), e.g. as saved
+with <code>saveBlindTimes = TRUE</code>. If given, <code>visibilityData</code> and
+<code>manualBlindTimes</code> are not used.</p></dd>
+
+
+<dt id="arg-datapackage">dataPackage<a class="anchor" aria-label="anchor" href="#arg-datapackage"></a></dt>
+<dd><p>optional. An MR1 data package (see <code><a href="createDataPackage.html">createDataPackage()</a></code>
+and <code><a href="readDataPackageFromZenodo.html">readDataPackageFromZenodo()</a></code>), or the path of its folder or
+<code>datapackage.json</code>. If given, the echoes, protocols, blind times, site and
+time zone are taken from the package, and <code>dbName</code>, <code>echoes</code>,
+<code>protocolData</code>, <code>visibilityData</code>, <code>sunriseSunset</code> and <code>timeZone</code> are not
+needed; <code>timeRange</code> defaults to the period of the data. The sunrise/sunset
+times are computed from the site coordinates. <code>manualBlindTimes</code> can be
+given to add manual blind times to those already in the package. For a
+merged package with several campaigns, the result is computed for each
+campaign and returned as a named list.</p></dd>
+
+
+<dt id="arg-campaignid">campaignID<a class="anchor" aria-label="anchor" href="#arg-campaignid"></a></dt>
+<dd><p>optional. With a merged <code>dataPackage</code>: the campaign(s) to
+compute. Default: all campaigns.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>File path to the created VPTS CSV file.</p>
+    <p>File path to the created VPTS CSV file (for a merged <code>dataPackage</code>:
+a named list with the file of each campaign).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -246,7 +275,7 @@ observation time smaller than <code>propObsTimeCutoff</code> are set to NA.</p><
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 35 echoes above the defined altitude range, thus excldued from the VPTS calculation.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Computing densities in each time-altitude bin..</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Computing number of animals (n_dbz,), number of birds with speed and direction values (n)mean flux directon (dd, NOTE: not mean circular direction, but  mean flux direction taking into account individuals' flight speeds), mean flux speeds (ff, NOTE: not mean ground speed of the individual birds but speed flux size taking into account individual's directions), mean u and v components and mtr-weighted average rcs (rcs) of animal movements in each time-altitude bin..</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Writing daily VPTS csv files to /tmp/RtmpwbGa0R/vpts..</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Writing daily VPTS csv files to /tmp/Rtmpg6hKDg/vpts..</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

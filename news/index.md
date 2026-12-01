@@ -137,6 +137,21 @@
   form in the web browser, instead of editing the YAML file. The form
   shows what is still missing or wrong while you type and saves the YAML
   file. It requires the suggested package `shiny`.
+- New functionality:
+  [`computeMTR()`](https://birdscancommunity.github.io/birdscanR/reference/computeMTR.md),
+  [`computeDensity()`](https://birdscancommunity.github.io/birdscanR/reference/computeDensity.md)
+  and
+  [`createVPTS()`](https://birdscancommunity.github.io/birdscanR/reference/createVPTS.md)
+  now take an MR1 data package as input (new argument `dataPackage`,
+  e.g. a package read with
+  [`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+  or the path of a package folder). The echoes, protocols, blind times,
+  site and time zone come from the package, and the sunrise/sunset times
+  are computed from the site coordinates. A merged package is computed
+  per campaign (argument `campaignID` to select campaigns). Additional
+  manual blind times can be added to those of the package with
+  `manualBlindTimes`. The new argument `blindTimes` takes blind times
+  that were already merged, e.g. saved with `saveBlindTimes = TRUE`.
 - Improved functionality:
   [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   with `publish = TRUE` now also publishes an open edit that already has

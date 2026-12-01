@@ -98,7 +98,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmpwbGa0R/CH_Sempach_2024_metadata.yaml and check the other values.
+#> Fill in the contributors in /tmp/Rtmpg6hKDg/CH_Sempach_2024_metadata.yaml and check the other values.
 # Fill in the contributors, then check the file
 checkDataPackageMetadata(metadataFile)
 #> The data package metadata are not valid:

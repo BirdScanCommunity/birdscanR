@@ -11,7 +11,7 @@ your database."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9036</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9037</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,10 @@ your database.</p>
 <span>  propObsTimeCutoff <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  computePerDayNight <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  computePerDayCrepusculeNight <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  computeAltitudeDistribution <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  computeAltitudeDistribution <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  blindTimes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dataPackage <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  campaignID <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -204,10 +207,36 @@ Default = FALSE.</p></dd>
 altitude distribution of MTR for the pre-defined quantiles 0.05, 0.25, 0.5,
 0.75, 0.95</p></dd>
 
+
+<dt id="arg-blindtimes">blindTimes<a class="anchor" aria-label="anchor" href="#arg-blindtimes"></a></dt>
+<dd><p>optional. Data frame with blind times that were already
+merged (columns <code>start_targetTZ</code>, <code>stop_targetTZ</code> and <code>type</code>), e.g. as saved
+with <code>saveBlindTimes = TRUE</code>. If given, <code>visibilityData</code> and
+<code>manualBlindTimes</code> are not used.</p></dd>
+
+
+<dt id="arg-datapackage">dataPackage<a class="anchor" aria-label="anchor" href="#arg-datapackage"></a></dt>
+<dd><p>optional. An MR1 data package (see <code><a href="createDataPackage.html">createDataPackage()</a></code>
+and <code><a href="readDataPackageFromZenodo.html">readDataPackageFromZenodo()</a></code>), or the path of its folder or
+<code>datapackage.json</code>. If given, the echoes, protocols, blind times, site and
+time zone are taken from the package, and <code>dbName</code>, <code>echoes</code>,
+<code>protocolData</code>, <code>visibilityData</code>, <code>sunriseSunset</code> and <code>timeZone</code> are not
+needed; <code>timeRange</code> defaults to the period of the data. The sunrise/sunset
+times are computed from the site coordinates. <code>manualBlindTimes</code> can be
+given to add manual blind times to those already in the package. For a
+merged package with several campaigns, the result is computed for each
+campaign and returned as a named list.</p></dd>
+
+
+<dt id="arg-campaignid">campaignID<a class="anchor" aria-label="anchor" href="#arg-campaignid"></a></dt>
+<dd><p>optional. With a merged <code>dataPackage</code>: the campaign(s) to
+compute. Default: all campaigns.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Migration Traffic Rates</p>
+    <p>Migration Traffic Rates (for a merged <code>dataPackage</code>: a named list with the
+result of each campaign)</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

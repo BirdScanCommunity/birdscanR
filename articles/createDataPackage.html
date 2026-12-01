@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9036</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9037</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -312,7 +312,7 @@ the rest:</p>
 <span>  countryCode <span class="op">=</span> <span class="st">"CH"</span>,</span>
 <span>  overwrite   <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Fill in the contributors in /tmp/Rtmpv7B0uO/CH_Sempach_2024_metadata_filled.yaml and check the other values.</span></span>
+<span><span class="co">#&gt; Fill in the contributors in /tmp/RtmphyUGaG/CH_Sempach_2024_metadata_filled.yaml and check the other values.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu">yaml</span><span class="fu">::</span><span class="fu"><a href="https://yaml.r-lib.org/reference/read_yaml.html" class="external-link">read_yaml</a></span><span class="op">(</span><span class="va">filledMetadataFile</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"campaignID"</span>, <span class="st">"title"</span>, <span class="st">"owner"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 3</span></span>
 <span><span class="co">#&gt;  $ campaignID: chr "CH_Sempach_2024"</span></span>
@@ -572,7 +572,7 @@ birdscanR and classifier versions), and a suggested citation:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">dataPackage</span><span class="op">$</span><span class="va">`mr1dp:provenance`</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 8</span></span>
 <span><span class="co">#&gt;  $ database            : chr "CH_Sempach_2024_SEP24_25"</span></span>
-<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9036"</span></span>
+<span><span class="co">#&gt;  $ birdscanR           : chr "0.3.0.9037"</span></span>
 <span><span class="co">#&gt;  $ radarType           : chr "BirdScanMR1"</span></span>
 <span><span class="co">#&gt;  $ radarSerialNo       : int 220</span></span>
 <span><span class="co">#&gt;  $ radarTimeZone       : chr "Etc/GMT0"</span></span>
@@ -995,6 +995,75 @@ this vignette, without Zenodo. Here, we split the example data in two
 <span><span class="co">#&gt;                 8141                 5830</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="compute-mtr-density-and-vpts">Compute MTR, density and VPTS<a class="anchor" aria-label="anchor" href="#compute-mtr-density-and-vpts"></a>
+</h3>
+<p><code><a href="../reference/computeMTR.html">computeMTR()</a></code>, <code><a href="../reference/computeDensity.html">computeDensity()</a></code> and
+<code><a href="../reference/createVPTS.html">createVPTS()</a></code> take a data package directly with the argument
+<code>dataPackage</code>: a package read from Zenodo or from disk, a
+merged package, or the path of a package folder. The echoes, protocols,
+blind times, site and time zone then come from the package, so you only
+set the computation itself. The time range defaults to the period of the
+data, and the sunrise/sunset times are computed from the site
+coordinates.</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Compute the MTR from a data package</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">mtr</span> <span class="op">=</span> <span class="fu"><a href="../reference/computeMTR.html">computeMTR</a></span><span class="op">(</span></span>
+<span>  dataPackage                 <span class="op">=</span> <span class="va">packageDir</span>,</span>
+<span>  classSelection              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"passerine_type"</span>, <span class="st">"insect"</span><span class="op">)</span>,</span>
+<span>  altitudeRange               <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">1025</span><span class="op">)</span>,</span>
+<span>  altitudeBinSize             <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  timeBinDuration_sec         <span class="op">=</span> <span class="fl">3600</span>,</span>
+<span>  computeAltitudeDistribution <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Creating altitude bins..</span></span>
+<span><span class="co">#&gt; Creating time bins..</span></span>
+<span><span class="co">#&gt; Calculating blind times..</span></span>
+<span><span class="co">#&gt; Computing observation times for each timebin..</span></span>
+<span><span class="co">#&gt; 93 echoes above the defined altitude range, thus excldued from the MTR calculation.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mtr</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"timeChunkBegin"</span>, <span class="st">"altitudeChunkBegin"</span>, <span class="st">"mtr.passerine_type"</span>, <span class="st">"mtr.insect"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   timeChunkBegin altitudeChunkBegin mtr.passerine_type mtr.insect</span></span>
+<span><span class="co">#&gt; 1     2024-09-24                 25           60.18014 111.778136</span></span>
+<span><span class="co">#&gt; 2     2024-09-24                125          137.90123 267.339870</span></span>
+<span><span class="co">#&gt; 3     2024-09-24                225          119.52181 210.380802</span></span>
+<span><span class="co">#&gt; 4     2024-09-24                325           54.55966  77.551960</span></span>
+<span><span class="co">#&gt; 5     2024-09-24                425           17.18695  12.900245</span></span>
+<span><span class="co">#&gt; 6     2024-09-24                525           17.52343   7.614186</span></span></code></pre></div>
+<p>The blind times of a data package already include the manual blind
+times given when it was created. You can add more with
+<code>manualBlindTimes</code>, e.g. a period with clutter that you only
+noticed later. The parts that are already manual blind times in the
+package are not added twice.</p>
+<p>A merged package is computed for each campaign separately, and the
+result is a list with one element per campaign. Use
+<code>campaignID</code> to compute only some of them:</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Compute the MTR for each campaign of a merged data package</span></span>
+<span><span class="co"># =============================================================================</span></span>
+<span><span class="va">mtrPerCampaign</span> <span class="op">=</span> <span class="fu"><a href="../reference/computeMTR.html">computeMTR</a></span><span class="op">(</span></span>
+<span>  dataPackage                 <span class="op">=</span> <span class="va">merged</span>,</span>
+<span>  classSelection              <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"passerine_type"</span>, <span class="st">"insect"</span><span class="op">)</span>,</span>
+<span>  altitudeRange               <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">1025</span><span class="op">)</span>,</span>
+<span>  altitudeBinSize             <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  timeBinDuration_sec         <span class="op">=</span> <span class="fl">3600</span>,</span>
+<span>  computeAltitudeDistribution <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Campaign CH_Sempach_2024_day1:</span></span>
+<span><span class="co">#&gt; Creating altitude bins..</span></span>
+<span><span class="co">#&gt; Creating time bins..</span></span>
+<span><span class="co">#&gt; Calculating blind times..</span></span>
+<span><span class="co">#&gt; Computing observation times for each timebin..</span></span>
+<span><span class="co">#&gt; 64 echoes above the defined altitude range, thus excldued from the MTR calculation.</span></span>
+<span><span class="co">#&gt; Campaign CH_Sempach_2024_day2:</span></span>
+<span><span class="co">#&gt; Creating altitude bins..</span></span>
+<span><span class="co">#&gt; Creating time bins..</span></span>
+<span><span class="co">#&gt; Calculating blind times..</span></span>
+<span><span class="co">#&gt; Computing observation times for each timebin..</span></span>
+<span><span class="co">#&gt; 29 echoes above the defined altitude range, thus excldued from the MTR calculation.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">mtrPerCampaign</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "CH_Sempach_2024_day1" "CH_Sempach_2024_day2"</span></span></code></pre></div>
+</div>
+<div class="section level3">
 <h3 id="cite-the-data">Cite the data<a class="anchor" aria-label="anchor" href="#cite-the-data"></a>
 </h3>
 <p><code><a href="../reference/citeDataPackages.html">citeDataPackages()</a></code> gives the references for the data
@@ -1002,7 +1071,7 @@ packages you used. It follows the citation rule of the BirdScan MR1
 community: up to 3 packages are cited themselves; with more than 3,
 their owner collections are cited; with more than 3 owner collections,
 the community collection is cited.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Cite the data packages used</span></span>
 <span><span class="co"># =============================================================================</span></span>
 <span><span class="va">references</span> <span class="op">=</span> <span class="fu"><a href="../reference/citeDataPackages.html">citeDataPackages</a></span><span class="op">(</span><span class="va">dataPackages</span><span class="op">)</span></span>

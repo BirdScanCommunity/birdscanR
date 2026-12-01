@@ -268,7 +268,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/Rtmpv7B0uO/CH_Sempach_2024_metadata_filled.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmphyUGaG/CH_Sempach_2024_metadata_filled.yaml and check the other values.
 str(yaml::read_yaml(filledMetadataFile)[c("campaignID", "title", "owner")])
 #> List of 3
 #>  $ campaignID: chr "CH_Sempach_2024"
@@ -528,7 +528,7 @@ dataPackage$bibliographicCitation
 str(dataPackage$`mr1dp:provenance`)
 #> List of 8
 #>  $ database            : chr "CH_Sempach_2024_SEP24_25"
-#>  $ birdscanR           : chr "0.3.0.9036"
+#>  $ birdscanR           : chr "0.3.0.9037"
 #>  $ radarType           : chr "BirdScanMR1"
 #>  $ radarSerialNo       : int 220
 #>  $ radarTimeZone       : chr "Etc/GMT0"
@@ -940,6 +940,83 @@ table(frictionless::read_resource(merged, "echo_data")$campaignID)
 #> 
 #> CH_Sempach_2024_day1 CH_Sempach_2024_day2 
 #>                 8141                 5830
+```
+
+### Compute MTR, density and VPTS
+
+[`computeMTR()`](https://birdscancommunity.github.io/birdscanR/reference/computeMTR.md),
+[`computeDensity()`](https://birdscancommunity.github.io/birdscanR/reference/computeDensity.md)
+and
+[`createVPTS()`](https://birdscancommunity.github.io/birdscanR/reference/createVPTS.md)
+take a data package directly with the argument `dataPackage`: a package
+read from Zenodo or from disk, a merged package, or the path of a
+package folder. The echoes, protocols, blind times, site and time zone
+then come from the package, so you only set the computation itself. The
+time range defaults to the period of the data, and the sunrise/sunset
+times are computed from the site coordinates.
+
+``` r
+
+# Compute the MTR from a data package
+# =============================================================================
+mtr = computeMTR(
+  dataPackage                 = packageDir,
+  classSelection              = c("passerine_type", "insect"),
+  altitudeRange               = c(25, 1025),
+  altitudeBinSize             = 100,
+  timeBinDuration_sec         = 3600,
+  computeAltitudeDistribution = FALSE
+)
+#> Creating altitude bins..
+#> Creating time bins..
+#> Calculating blind times..
+#> Computing observation times for each timebin..
+#> 93 echoes above the defined altitude range, thus excldued from the MTR calculation.
+head(mtr[, c("timeChunkBegin", "altitudeChunkBegin", "mtr.passerine_type", "mtr.insect")])
+#>   timeChunkBegin altitudeChunkBegin mtr.passerine_type mtr.insect
+#> 1     2024-09-24                 25           60.18014 111.778136
+#> 2     2024-09-24                125          137.90123 267.339870
+#> 3     2024-09-24                225          119.52181 210.380802
+#> 4     2024-09-24                325           54.55966  77.551960
+#> 5     2024-09-24                425           17.18695  12.900245
+#> 6     2024-09-24                525           17.52343   7.614186
+```
+
+The blind times of a data package already include the manual blind times
+given when it was created. You can add more with `manualBlindTimes`,
+e.g. a period with clutter that you only noticed later. The parts that
+are already manual blind times in the package are not added twice.
+
+A merged package is computed for each campaign separately, and the
+result is a list with one element per campaign. Use `campaignID` to
+compute only some of them:
+
+``` r
+
+# Compute the MTR for each campaign of a merged data package
+# =============================================================================
+mtrPerCampaign = computeMTR(
+  dataPackage                 = merged,
+  classSelection              = c("passerine_type", "insect"),
+  altitudeRange               = c(25, 1025),
+  altitudeBinSize             = 100,
+  timeBinDuration_sec         = 3600,
+  computeAltitudeDistribution = FALSE
+)
+#> Campaign CH_Sempach_2024_day1:
+#> Creating altitude bins..
+#> Creating time bins..
+#> Calculating blind times..
+#> Computing observation times for each timebin..
+#> 64 echoes above the defined altitude range, thus excldued from the MTR calculation.
+#> Campaign CH_Sempach_2024_day2:
+#> Creating altitude bins..
+#> Creating time bins..
+#> Calculating blind times..
+#> Computing observation times for each timebin..
+#> 29 echoes above the defined altitude range, thus excldued from the MTR calculation.
+names(mtrPerCampaign)
+#> [1] "CH_Sempach_2024_day1" "CH_Sempach_2024_day2"
 ```
 
 ### Cite the data
