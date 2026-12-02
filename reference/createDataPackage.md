@@ -56,7 +56,13 @@ createDataPackage(
 - dbExtract:
 
   named list with the database tables extracted by
-  [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md).
+  [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md),
+  or filtered with
+  [`filterData()`](https://birdscancommunity.github.io/birdscanR/reference/filterData.md)
+  (argument `dbExtract`). The filter settings of
+  [`filterData()`](https://birdscancommunity.github.io/birdscanR/reference/filterData.md)
+  (`filtersApplied`) are stored in the package metadata, with the
+  filters applied by `createDataPackage()` itself.
 
 - metadata:
 

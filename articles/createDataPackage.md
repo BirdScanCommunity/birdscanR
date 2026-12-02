@@ -268,7 +268,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/Rtmp9hq7Ao/CH_Sempach_2024_metadata_filled.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmpumGNGh/CH_Sempach_2024_metadata_filled.yaml and check the other values.
 str(yaml::read_yaml(filledMetadataFile)[c("campaignID", "title", "owner")])
 #> List of 3
 #>  $ campaignID: chr "CH_Sempach_2024"
@@ -384,6 +384,13 @@ they are stored in the package metadata, so users know how the data were
 selected. For a data package, you normally keep all data of the campaign
 and only exclude what should not be published (e.g. a test period at the
 start of the campaign).
+
+If you already filtered the extract with
+`filterData(dbExtract = dbData, ...)`, you can pass the filtered extract
+as `dbExtract`. Its filter settings (`filtersApplied`) are stored in the
+package metadata as well, under `filterData`, next to the filters of
+[`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
+itself.
 
 ``` r
 

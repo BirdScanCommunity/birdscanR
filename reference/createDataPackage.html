@@ -141,7 +141,9 @@ file per resource, ready for a Zenodo deposit.</p>
 
 <dl><dt id="arg-dbextract">dbExtract<a class="anchor" aria-label="anchor" href="#arg-dbextract"></a></dt>
 <dd><p>named list with the database tables extracted by
-<code><a href="extractDbData.html">extractDbData()</a></code>.</p></dd>
+<code><a href="extractDbData.html">extractDbData()</a></code>, or filtered with <code><a href="filterData.html">filterData()</a></code> (argument <code>dbExtract</code>).
+The filter settings of <code><a href="filterData.html">filterData()</a></code> (<code>filtersApplied</code>) are stored in the
+package metadata, with the filters applied by <code>createDataPackage()</code> itself.</p></dd>
 
 
 <dt id="arg-metadata">metadata<a class="anchor" aria-label="anchor" href="#arg-metadata"></a></dt>

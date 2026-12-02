@@ -1,8 +1,9 @@
 # filterData
 
 With `filterData()` both the echo and protocol data can be filtered
-based on several parameters. The function returns the filtered echo and
-protocol data.
+based on several parameters. Give either the whole database extract
+(`dbExtract`), or the echo and protocol data (`echoData`,
+`protocolData`).
 
 ## Usage
 
@@ -18,7 +19,8 @@ filterData(
   classProbCutOff = NULL,
   altitudeRange_AGL = NULL,
   manualBlindTimes = NULL,
-  echoValidator = FALSE
+  echoValidator = FALSE,
+  dbExtract = NULL
 )
 ```
 
@@ -58,7 +60,7 @@ filterData(
 - targetTimeZone:
 
   "Etc/GMT0" String specifying the target time zone. Default is
-  "Etc/GMT0".
+  "Etc/GMT0", or with `dbExtract` the target time zone of the extract.
 
 - classSelection:
 
@@ -85,10 +87,28 @@ filterData(
   “non-bio scatterer” will be excluded. If set to FALSE, all echoes are
   included.
 
+- dbExtract:
+
+  named list with the database tables extracted by
+  [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md).
+  If given, its echo and protocol data are filtered and the whole
+  extract is returned with the filtered tables, so it can be used
+  directly by e.g.
+  [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
+  and
+  [`computeMTR()`](https://birdscancommunity.github.io/birdscanR/reference/computeMTR.md).
+  Cannot be combined with `echoData` and `protocolData`.
+
 ## Value
 
-returns the filtered echo and protocol data in the same format as
-provided in the parameters `echoData` and `protocolData`.
+With `dbExtract`: the extract with the filtered `echoData` and
+`protocolData`; the other tables are kept as they are. Without: a list
+with the filtered `echoData` and `protocolData`, in the same format as
+provided. Both contain `filtersApplied`, a list with the filter settings
+of each filtering step (one element per call of `filterData()`;
+filtering a filtered extract again adds a step).
+[`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
+stores them in the package metadata.
 
 ## See also
 
@@ -129,8 +149,7 @@ useEchoValidator = FALSE
 # Filter the data
 # ===========================================================================
 filteredData = filterData(
-  echoData           = dbData$echoData,
-  protocolData       = dbData$protocolData,
+  dbExtract          = dbData,
   pulseTypeSelection = pulseLengthSelection,
   rotationSelection  = rotationSelection,
   timeRangeTargetTZ  = timeRangeData,
@@ -140,6 +159,48 @@ filteredData = filterData(
   altitudeRange_AGL  = altitudeRange,
   manualBlindTimes   = cManualBlindTimes,
   echoValidator      = useEchoValidator
+)
+#> Filtering protocol Data..
+#> Filtering echo Data..
+filteredData$filtersApplied
+#> [[1]]
+#> [[1]]$pulseTypeSelection
+#> [1] "S"
+#> 
+#> [[1]]$rotationSelection
+#> [1] 1
+#> 
+#> [[1]]$timeRangeTargetTZ
+#> [1] "2024-09-24 00:00" "2024-09-25 23:59"
+#> 
+#> [[1]]$targetTimeZone
+#> [1] "Etc/GMT0"
+#> 
+#> [[1]]$classSelection
+#> [1] "passerine_type" "wader_type"     "swift_type"     "large_bird"    
+#> [5] "unid_bird"      "bird_flock"    
+#> 
+#> [[1]]$classProbCutOff
+#> NULL
+#> 
+#> [[1]]$altitudeRange_AGL
+#> [1]   50 1000
+#> 
+#> [[1]]$manualBlindTimes
+#> [1] FALSE
+#> 
+#> [[1]]$echoValidator
+#> [1] FALSE
+#> 
+#> 
+
+# Or filter only the echo and protocol data
+# ===========================================================================
+filteredTables = filterData(
+  echoData          = dbData$echoData,
+  protocolData      = dbData$protocolData,
+  classSelection    = classSelection,
+  altitudeRange_AGL = altitudeRange
 )
 #> Filtering protocol Data..
 #> Filtering echo Data..

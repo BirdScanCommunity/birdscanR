@@ -167,6 +167,23 @@
   [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
   with `publish = TRUE` now also publishes an open edit that already has
   the related identifiers.
+- Improved functionality:
+  [`filterData()`](https://birdscancommunity.github.io/birdscanR/reference/filterData.md)
+  has a new argument `dbExtract`: it filters the echo and protocol data
+  of a whole
+  [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md)
+  extract and returns the extract with all its other tables (site,
+  visibility, sunrise/sunset, time zones), ready for
+  [`computeMTR()`](https://birdscancommunity.github.io/birdscanR/reference/computeMTR.md)
+  and
+  [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md).
+  [`filterData()`](https://birdscancommunity.github.io/birdscanR/reference/filterData.md)
+  now also returns `filtersApplied`, the filter settings of each
+  filtering step, which
+  [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
+  stores in the package metadata (`mr1dp:filterParameters$filterData`).
+  The vignette uses `filterData(dbExtract = ...)` instead of rebuilding
+  the list by hand.
 - Bug fix: on the Zenodo sandbox,
   [`uploadDataPackageToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.md)
   wrote the reserved DOI with the prefix of Zenodo (10.5281) into the

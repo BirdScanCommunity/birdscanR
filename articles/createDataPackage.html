@@ -312,7 +312,7 @@ the rest:</p>
 <span>  countryCode <span class="op">=</span> <span class="st">"CH"</span>,</span>
 <span>  overwrite   <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Fill in the contributors in /tmp/Rtmp9hq7Ao/CH_Sempach_2024_metadata_filled.yaml and check the other values.</span></span>
+<span><span class="co">#&gt; Fill in the contributors in /tmp/RtmpumGNGh/CH_Sempach_2024_metadata_filled.yaml and check the other values.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu">yaml</span><span class="fu">::</span><span class="fu"><a href="https://yaml.r-lib.org/reference/read_yaml.html" class="external-link">read_yaml</a></span><span class="op">(</span><span class="va">filledMetadataFile</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"campaignID"</span>, <span class="st">"title"</span>, <span class="st">"owner"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 3</span></span>
 <span><span class="co">#&gt;  $ campaignID: chr "CH_Sempach_2024"</span></span>
@@ -418,6 +418,12 @@ are the same as in <code><a href="../reference/filterProtocolData.html">filterPr
 so users know how the data were selected. For a data package, you
 normally keep all data of the campaign and only exclude what should not
 be published (e.g. a test period at the start of the campaign).</p>
+<p>If you already filtered the extract with
+<code>filterData(dbExtract = dbData, ...)</code>, you can pass the
+filtered extract as <code>dbExtract</code>. Its filter settings
+(<code>filtersApplied</code>) are stored in the package metadata as
+well, under <code>filterData</code>, next to the filters of
+<code><a href="../reference/createDataPackage.html">createDataPackage()</a></code> itself.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create the MR1 data package</span></span>
 <span><span class="co"># =============================================================================</span></span>

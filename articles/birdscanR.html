@@ -296,7 +296,10 @@ you are not interested in bats, you can simply skip this step.</p>
 </h2>
 <p>Filtering both the protocol and echo data (extracted in the previous
 step) can be done in one step with the function
-<code><a href="../reference/filterData.html">filterData()</a></code>.</p>
+<code><a href="../reference/filterData.html">filterData()</a></code>. Given the whole extract
+(<code>dbExtract</code>), it returns the extract with the filtered data,
+all other tables and the filter settings (<code>filtersApplied</code>),
+ready for the computations and for <code><a href="../reference/createDataPackage.html">createDataPackage()</a></code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Print progress message</span></span>
 <span><span class="co"># =============================================================================</span></span>
@@ -325,13 +328,14 @@ step) can be done in one step with the function
 <span></span>
 <span><span class="co"># Filter the data</span></span>
 <span><span class="co"># =============================================================================</span></span>
-<span><span class="va">filteredEchoProtocol</span> <span class="op">=</span> <span class="fu"><a href="../reference/filterData.html">filterData</a></span><span class="op">(</span></span>
-<span>  echoData <span class="op">=</span> <span class="va">dbData</span><span class="op">$</span><span class="va">echoData</span>,</span>
-<span>  protocolData <span class="op">=</span> <span class="va">dbData</span><span class="op">$</span><span class="va">protocolData</span>,</span>
+<span><span class="co"># With dbExtract, the whole extract is returned with the filtered echo and</span></span>
+<span><span class="co"># protocol data, the other tables (site, visibility, sunrise/sunset, time</span></span>
+<span><span class="co"># zones) and the filter settings (filtersApplied)</span></span>
+<span><span class="va">dbData</span> <span class="op">=</span> <span class="fu"><a href="../reference/filterData.html">filterData</a></span><span class="op">(</span></span>
+<span>  dbExtract <span class="op">=</span> <span class="va">dbData</span>,</span>
 <span>  pulseTypeSelection <span class="op">=</span> <span class="va">pulseLengthSelection</span>,</span>
 <span>  rotationSelection <span class="op">=</span> <span class="va">rotationSelection</span>,</span>
 <span>  timeRangeTargetTZ <span class="op">=</span> <span class="va">timeRangeData</span>,</span>
-<span>  targetTimeZone <span class="op">=</span> <span class="va">targetTimeZone</span>,</span>
 <span>  classSelection <span class="op">=</span> <span class="va">classSelection</span>,</span>
 <span>  classProbCutOff <span class="op">=</span> <span class="va">classProbCutoff</span>,</span>
 <span>  altitudeRange_AGL <span class="op">=</span> <span class="va">altitudeRange</span>,</span>
@@ -339,21 +343,8 @@ step) can be done in one step with the function
 <span>  echoValidator <span class="op">=</span> <span class="va">useEchoValidator</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Save the filtered echo and protocol data to the database data list</span></span>
+<span><span class="co"># Save the filtered dataset to a file</span></span>
 <span><span class="co"># =============================================================================</span></span>
-<span><span class="va">dbData</span><span class="op">$</span><span class="va">echoData</span> <span class="op">=</span> <span class="va">filteredEchoProtocol</span><span class="op">$</span><span class="va">echoData</span></span>
-<span><span class="va">dbData</span><span class="op">$</span><span class="va">protocolData</span> <span class="op">=</span> <span class="va">filteredEchoProtocol</span><span class="op">$</span><span class="va">protocolData</span></span>
-<span></span>
-<span><span class="co"># Save the filtered dataset to a file, including also all filter settings,</span></span>
-<span><span class="co"># and the other tables in the original dataset</span></span>
-<span><span class="co"># =============================================================================</span></span>
-<span><span class="va">dbData</span><span class="op">$</span><span class="va">echoFiltersApplied</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  classProbCutoff <span class="op">=</span> <span class="va">classProbCutoff</span>,</span>
-<span>  altitudeRange_AGL <span class="op">=</span> <span class="va">altitudeRange</span>,</span>
-<span>  targetTimeZone <span class="op">=</span> <span class="va">targetTimeZone</span>,</span>
-<span>  timeRangeEchoData <span class="op">=</span> <span class="va">timeRangeData</span>,</span>
-<span>  useEchoValidator <span class="op">=</span> <span class="va">useEchoValidator</span></span>
-<span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">classProbCutoff</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">classProbCutoff.char</span> <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
