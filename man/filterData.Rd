@@ -15,7 +15,8 @@ filterData(
   classProbCutOff = NULL,
   altitudeRange_AGL = NULL,
   manualBlindTimes = NULL,
-  echoValidator = FALSE
+  echoValidator = FALSE,
+  dbExtract = NULL
 )
 }
 \arguments{
@@ -39,7 +40,8 @@ time range, formatted as "\%Y-\%m-\%d \%H:\%M". Echoes outside the time range wi
 be excluded.}
 
 \item{targetTimeZone}{"Etc/GMT0" String specifying the target time zone.
-Default is "Etc/GMT0".}
+Default is "Etc/GMT0", or with \code{dbExtract} the target time zone of the
+extract.}
 
 \item{classSelection}{character string vector with the classes that should be
 included.}
@@ -56,15 +58,26 @@ function \code{\link[=loadManualBlindTimes]{loadManualBlindTimes()}}.}
 \item{echoValidator}{logical, if set to TRUE, echoes labelled by the echo
 validator as “non-bio scatterer” will be excluded. If set to FALSE, all
 echoes are included.}
+
+\item{dbExtract}{named list with the database tables extracted by
+\code{\link[=extractDbData]{extractDbData()}}. If given, its echo and protocol data are filtered and
+the whole extract is returned with the filtered tables, so it can be used
+directly by e.g. \code{\link[=createDataPackage]{createDataPackage()}} and \code{\link[=computeMTR]{computeMTR()}}. Cannot be
+combined with \code{echoData} and \code{protocolData}.}
 }
 \value{
-returns the filtered echo and protocol data in the same format as
-provided in the parameters \code{echoData} and \code{protocolData}.
+With \code{dbExtract}: the extract with the filtered \code{echoData} and
+\code{protocolData}; the other tables are kept as they are. Without: a list with
+the filtered \code{echoData} and \code{protocolData}, in the same format as provided.
+Both contain \code{filtersApplied}, a list with the filter settings of each
+filtering step (one element per call of \code{\link[=filterData]{filterData()}}; filtering a
+filtered extract again adds a step). \code{\link[=createDataPackage]{createDataPackage()}} stores them in
+the package metadata.
 }
 \description{
 With \code{\link[=filterData]{filterData()}} both the echo and protocol data can be
-filtered based on several parameters. The function returns the filtered echo
-and protocol data.
+filtered based on several parameters. Give either the whole database extract
+(\code{dbExtract}), or the echo and protocol data (\code{echoData}, \code{protocolData}).
 }
 \examples{
 \donttest{
@@ -93,8 +106,7 @@ useEchoValidator = FALSE
 # Filter the data
 # ===========================================================================
 filteredData = filterData(
-  echoData           = dbData$echoData,
-  protocolData       = dbData$protocolData,
+  dbExtract          = dbData,
   pulseTypeSelection = pulseLengthSelection,
   rotationSelection  = rotationSelection,
   timeRangeTargetTZ  = timeRangeData,
@@ -104,6 +116,16 @@ filteredData = filterData(
   altitudeRange_AGL  = altitudeRange,
   manualBlindTimes   = cManualBlindTimes,
   echoValidator      = useEchoValidator
+)
+filteredData$filtersApplied
+
+# Or filter only the echo and protocol data
+# ===========================================================================
+filteredTables = filterData(
+  echoData          = dbData$echoData,
+  protocolData      = dbData$protocolData,
+  classSelection    = classSelection,
+  altitudeRange_AGL = altitudeRange
 )
 }
 

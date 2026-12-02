@@ -28,7 +28,9 @@
 #' `outputDirPath/<campaignID>/` as `datapackage.json` plus one compressed CSV
 #' file per resource, ready for a Zenodo deposit.
 #' @param dbExtract named list with the database tables extracted by
-#' [extractDbData()].
+#' [extractDbData()], or filtered with [filterData()] (argument `dbExtract`).
+#' The filter settings of [filterData()] (`filtersApplied`) are stored in the
+#' package metadata, with the filters applied by `createDataPackage()` itself.
 #' @param metadata path to a YAML file, or a named list with the same structure,
 #' with the package-level metadata. Use [createDataPackageMetadataTemplate()]
 #' to get a template.
@@ -133,9 +135,11 @@ createDataPackage = function(dbExtract,
   )
   missingDataFrames = setdiff(requiredDataFrames, names(dbExtract))
   if (length(missingDataFrames) > 0) {
-    stop(paste(
-      "The following required data frames are missing in 'dbExtract':",
-      paste(missingDataFrames, collapse = ", ")
+    stop(paste0(
+      "The following required data frames are missing in 'dbExtract': ",
+      paste(missingDataFrames, collapse = ", "),
+      ". Use the list created by extractDbData(), or filter it with filterData(dbExtract = ...), ",
+      "which keeps all tables."
     ))
   }
 
@@ -382,7 +386,9 @@ createDataPackage = function(dbExtract,
     classProbCutOff    = classProbCutOff,
     altitudeRange      = .jsonArray(altitudeRange),
     echoValidator      = echoValidator,
-    manualBlindTimes   = !is.null(manualBlindTimes)
+    manualBlindTimes   = !is.null(manualBlindTimes),
+    # Filters applied before with filterData(), one element per filtering step
+    filterData         = .filterStepsJson(dbExtract$filtersApplied)
   )
 
   # Build the frictionless data package
@@ -451,4 +457,24 @@ createDataPackage = function(dbExtract,
     if (length(overlap) == 0) NA_integer_ else as.integer(protocolData$protocolID[overlap[1]])
   }, integer(1))
   blindTimes[!is.na(blindTimes$protocolID), ]
+}
+
+#' Filter steps of filterData() for the package metadata
+#' @param filtersApplied `filtersApplied` of an extract filtered with
+#' [filterData()], or NULL
+#' @return list of steps with vectors as JSON arrays, or NULL
+#' @noRd
+.filterStepsJson = function(filtersApplied) {
+  steps = .filterSteps(filtersApplied)
+  if (length(steps) == 0) {
+    return(NULL)
+  }
+  # Settings that can hold several values are written as arrays
+  arrays = c("pulseTypeSelection", "rotationSelection", "timeRangeTargetTZ", "classSelection", "altitudeRange_AGL")
+  lapply(steps, function(step) {
+    out = stats::setNames(lapply(names(step), function(n) {
+      if (n %in% arrays || length(step[[n]]) > 1) .jsonArray(step[[n]]) else step[[n]]
+    }), names(step))
+    out[!vapply(out, is.null, logical(1))]
+  })
 }
