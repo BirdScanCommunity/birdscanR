@@ -1,9 +1,14 @@
 #' @title filterData
 #' @author Birgen Haest
 #' @description With [filterData()] both the echo and protocol data can be
-#' filtered based on several parameters. The function returns the filtered echo
-#' and protocol data.
+#' filtered based on several parameters. Give either the whole database extract
+#' (`dbExtract`), or the echo and protocol data (`echoData`, `protocolData`).
 #'
+#' @param dbExtract named list with the database tables extracted by
+#' [extractDbData()]. If given, its echo and protocol data are filtered and
+#' the whole extract is returned with the filtered tables, so it can be used
+#' directly by e.g. [createDataPackage()] and [computeMTR()]. Cannot be
+#' combined with `echoData` and `protocolData`.
 #' @param pulseTypeSelection character vector with the pulse types which should
 #' be included in the subset. Options: “S”, “M”, “L” (short-, medium-, long-pulse).
 #' Default is NULL: no filtering applied based on pulseType.
@@ -19,7 +24,8 @@
 #' time range, formatted as "%Y-%m-%d %H:%M". Echoes outside the time range will
 #'  be excluded.
 #' @param targetTimeZone "Etc/GMT0" String specifying the target time zone.
-#' Default is "Etc/GMT0".
+#' Default is "Etc/GMT0", or with `dbExtract` the target time zone of the
+#' extract.
 #' @param classSelection character string vector with the classes that should be
 #' included.
 #' @param classProbCutOff numeric cutoff value for class probabilities. Echoes
@@ -32,8 +38,13 @@
 #' validator as “non-bio scatterer” will be excluded. If set to FALSE, all
 #' echoes are included.
 #'
-#' @return returns the filtered echo and protocol data in the same format as
-#' provided in the parameters `echoData` and `protocolData`.
+#' @return With `dbExtract`: the extract with the filtered `echoData` and
+#' `protocolData`; the other tables are kept as they are. Without: a list with
+#' the filtered `echoData` and `protocolData`, in the same format as provided.
+#' Both contain `filtersApplied`, a list with the filter settings of each
+#' filtering step (one element per call of [filterData()]; filtering a
+#' filtered extract again adds a step). [createDataPackage()] stores them in
+#' the package metadata.
 #' @family filter functions
 #' @export
 #' @examples
@@ -63,8 +74,7 @@
 #' # Filter the data
 #' # ===========================================================================
 #' filteredData = filterData(
-#'   echoData           = dbData$echoData,
-#'   protocolData       = dbData$protocolData,
+#'   dbExtract          = dbData,
 #'   pulseTypeSelection = pulseLengthSelection,
 #'   rotationSelection  = rotationSelection,
 #'   timeRangeTargetTZ  = timeRangeData,
@@ -74,6 +84,16 @@
 #'   altitudeRange_AGL  = altitudeRange,
 #'   manualBlindTimes   = cManualBlindTimes,
 #'   echoValidator      = useEchoValidator
+#' )
+#' filteredData$filtersApplied
+#'
+#' # Or filter only the echo and protocol data
+#' # ===========================================================================
+#' filteredTables = filterData(
+#'   echoData          = dbData$echoData,
+#'   protocolData      = dbData$protocolData,
+#'   classSelection    = classSelection,
+#'   altitudeRange_AGL = altitudeRange
 #' )
 #' }
 #'
@@ -87,7 +107,32 @@ filterData = function(echoData = NULL,
                       classProbCutOff = NULL,
                       altitudeRange_AGL = NULL,
                       manualBlindTimes = NULL,
-                      echoValidator = FALSE) {
+                      echoValidator = FALSE,
+                      dbExtract = NULL) {
+  # Whole database extract as input
+  # =============================================================================
+  if (!is.null(dbExtract)) {
+    if (!is.null(echoData) || !is.null(protocolData)) {
+      stop("Give either 'dbExtract', or 'echoData' and 'protocolData', not both.")
+    }
+    if (!is.list(dbExtract) || !is.data.frame(dbExtract$echoData) || !is.data.frame(dbExtract$protocolData)) {
+      stop("'dbExtract' must be a list created by extractDbData(), with 'echoData' and 'protocolData'.")
+    }
+    extractTZ = dbExtract$TimeZone$targetTimeZone
+    if (!is.null(extractTZ)) {
+      if (missing(targetTimeZone)) {
+        targetTimeZone = extractTZ
+      } else if (!identical(targetTimeZone, extractTZ)) {
+        stop(paste0(
+          "'targetTimeZone' (", targetTimeZone, ") differs from the target time zone of 'dbExtract' (",
+          extractTZ, ")."
+        ))
+      }
+    }
+    echoData = dbExtract$echoData
+    protocolData = dbExtract$protocolData
+  }
+
   # Start filtering protocol data
   # =============================================================================
   message("Filtering protocol Data..")
@@ -118,11 +163,48 @@ filterData = function(echoData = NULL,
     echoValidator = echoValidator
   )
 
+  # Filter settings of this step, added to those of earlier filtering
+  # =============================================================================
+  filtersApplied = list(
+    pulseTypeSelection = pulseTypeSelection,
+    rotationSelection  = rotationSelection,
+    timeRangeTargetTZ  = timeRangeTargetTZ,
+    targetTimeZone     = targetTimeZone,
+    classSelection     = classSelection,
+    classProbCutOff    = classProbCutOff,
+    altitudeRange_AGL  = altitudeRange_AGL,
+    manualBlindTimes   = !is.null(manualBlindTimes),
+    echoValidator      = echoValidator
+  )
+  filtersApplied = c(.filterSteps(dbExtract$filtersApplied), list(filtersApplied))
+
   # Return the filtered protocol and echo data
   # =============================================================================
+  if (!is.null(dbExtract)) {
+    dbExtract$echoData = echoDataSubset
+    dbExtract$protocolData = protocolDataSubset
+    dbExtract$filtersApplied = filtersApplied
+    return(dbExtract)
+  }
   filteredData = list(
     echoData = echoDataSubset,
-    protocolData = protocolDataSubset
+    protocolData = protocolDataSubset,
+    filtersApplied = filtersApplied
   )
   return(filteredData)
+}
+
+#' Filter steps of a filtered database extract, as list of steps
+#' @param x `filtersApplied` of a filtered extract: a list of steps, or the
+#' settings of a single step (named list)
+#' @return unnamed list with the settings of each step
+#' @noRd
+.filterSteps = function(x) {
+  if (is.null(x) || length(x) == 0) {
+    return(list())
+  }
+  if (!is.null(names(x))) {
+    return(list(x))
+  }
+  x
 }

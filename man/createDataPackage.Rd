@@ -22,7 +22,9 @@ createDataPackage(
 }
 \arguments{
 \item{dbExtract}{named list with the database tables extracted by
-\code{\link[=extractDbData]{extractDbData()}}.}
+\code{\link[=extractDbData]{extractDbData()}}, or filtered with \code{\link[=filterData]{filterData()}} (argument \code{dbExtract}).
+The filter settings of \code{\link[=filterData]{filterData()}} (\code{filtersApplied}) are stored in the
+package metadata, with the filters applied by \code{createDataPackage()} itself.}
 
 \item{metadata}{path to a YAML file, or a named list with the same structure,
 with the package-level metadata. Use \code{\link[=createDataPackageMetadataTemplate]{createDataPackageMetadataTemplate()}}

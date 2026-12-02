@@ -209,7 +209,7 @@ dbData$echoData = reclassToBats(
 ***
 # Step 3: Filter the extracted data to what you are interested in
 
-Filtering both the protocol and echo data (extracted in the previous step) can be done in one step with the function `filterData()`.   
+Filtering both the protocol and echo data (extracted in the previous step) can be done in one step with the function `filterData()`. Given the whole extract (`dbExtract`), it returns the extract with the filtered data, all other tables and the filter settings (`filtersApplied`), ready for the computations and for `createDataPackage()`.   
 
 ```{r, eval=FALSE}
 # Print progress message
@@ -239,13 +239,14 @@ if (manBlindSource %in% "csv") {
 
 # Filter the data
 # =============================================================================
-filteredEchoProtocol = filterData(
-  echoData = dbData$echoData,
-  protocolData = dbData$protocolData,
+# With dbExtract, the whole extract is returned with the filtered echo and
+# protocol data, the other tables (site, visibility, sunrise/sunset, time
+# zones) and the filter settings (filtersApplied)
+dbData = filterData(
+  dbExtract = dbData,
   pulseTypeSelection = pulseLengthSelection,
   rotationSelection = rotationSelection,
   timeRangeTargetTZ = timeRangeData,
-  targetTimeZone = targetTimeZone,
   classSelection = classSelection,
   classProbCutOff = classProbCutoff,
   altitudeRange_AGL = altitudeRange,
@@ -253,21 +254,8 @@ filteredEchoProtocol = filterData(
   echoValidator = useEchoValidator
 )
 
-# Save the filtered echo and protocol data to the database data list
+# Save the filtered dataset to a file
 # =============================================================================
-dbData$echoData = filteredEchoProtocol$echoData
-dbData$protocolData = filteredEchoProtocol$protocolData
-
-# Save the filtered dataset to a file, including also all filter settings,
-# and the other tables in the original dataset
-# =============================================================================
-dbData$echoFiltersApplied = list(
-  classProbCutoff = classProbCutoff,
-  altitudeRange_AGL = altitudeRange,
-  targetTimeZone = targetTimeZone,
-  timeRangeEchoData = timeRangeData,
-  useEchoValidator = useEchoValidator
-)
 if (is.null(classProbCutoff)) {
   classProbCutoff.char = 0
 } else {

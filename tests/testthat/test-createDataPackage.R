@@ -123,3 +123,34 @@ test_that("createDataPackageMetadataTemplate() writes a valid template", {
   expect_length(birdscanR:::.checkPackageMetadata(yaml::read_yaml(outFile)), 0)
   expect_error(createDataPackageMetadataTemplate(outFile), "already exists")
 })
+
+test_that("createDataPackage() takes an extract filtered with filterData() and records its filters", {
+  filtered = suppressMessages(suppressWarnings(filterData(
+    dbExtract = dbData, classSelection = c("passerine_type", "insect"), altitudeRange_AGL = c(50, 1000)
+  )))
+  pkg = createDataPackage(dbExtract = filtered, metadata = metadataFile, classProbCutOff = 0.3)
+  params = pkg$`mr1dp:filterParameters`
+  expect_identical(params$classProbCutOff, 0.3)
+  expect_length(params$filterData, 1)
+  expect_equal(as.vector(params$filterData[[1]]$classSelection), c("passerine_type", "insect"))
+  expect_equal(as.vector(params$filterData[[1]]$altitudeRange_AGL), c(50, 1000))
+  expect_null(params$filterData[[1]]$classProbCutOff)
+  echo = frictionless::read_resource(pkg, "echo_data")
+  expect_true(all(echo$class %in% c("passerine_type", "insect")))
+
+  # The filters are written to datapackage.json
+  outDir = withr::local_tempdir()
+  createDataPackage(dbExtract = filtered, metadata = metadataFile, outputDirPath = outDir)
+  json = jsonlite::read_json(file.path(outDir, metadataList$campaignID, "datapackage.json"))
+  expect_identical(unlist(json$`mr1dp:filterParameters`$filterData[[1]]$classSelection), c("passerine_type", "insect"))
+
+  # Without filterData(), there is no filterData entry
+  expect_null(createDataPackage(dbExtract = dbData, metadata = metadataFile)$`mr1dp:filterParameters`$filterData)
+})
+
+test_that("createDataPackage() points to filterData() if tables are missing", {
+  expect_error(
+    createDataPackage(dbExtract = dbData[setdiff(names(dbData), "TimeZone")], metadata = metadataFile),
+    "missing in 'dbExtract': TimeZone.*filterData[(]dbExtract"
+  )
+})

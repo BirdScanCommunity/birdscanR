@@ -255,6 +255,11 @@ set, and builds the data package. The filters are the same as in
 metadata, so users know how the data were selected. For a data package, you
 normally keep all data of the campaign and only exclude what should not be
 published (e.g. a test period at the start of the campaign).
+
+If you already filtered the extract with `filterData(dbExtract = dbData, ...)`,
+you can pass the filtered extract as `dbExtract`. Its filter settings
+(`filtersApplied`) are stored in the package metadata as well, under
+`filterData`, next to the filters of `createDataPackage()` itself.
 ```{r}
 # Create the MR1 data package
 # =============================================================================
