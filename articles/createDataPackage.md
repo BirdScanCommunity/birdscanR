@@ -268,7 +268,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmpVk2RG5/CH_Sempach_2024_metadata_filled.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmpDoalTX/CH_Sempach_2024_metadata_filled.yaml and check the other values.
 str(yaml::read_yaml(filledMetadataFile)[c("campaignID", "title", "owner")])
 #> List of 3
 #>  $ campaignID: chr "CH_Sempach_2024"
