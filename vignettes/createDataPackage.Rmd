@@ -1,6 +1,6 @@
 ---
 title: "Create and publish an MR1 data package"
-author: Birgen Haest, Baptiste Schmid
+author: Birgen Haest
 output: rmarkdown::html_vignette
 description: >
   How do I turn the data of a Birdscan MR1 radar campaign into a standardised,
