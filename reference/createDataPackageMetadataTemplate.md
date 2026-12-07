@@ -63,7 +63,6 @@ The path of the written file, invisibly.
 Other write file functions:
 [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md),
 [`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md),
-[`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md),
 [`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md),
 [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md),
 [`editDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.md),
@@ -98,7 +97,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmppKeBmT/CH_Sempach_2024_metadata.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmpTiqW4s/CH_Sempach_2024_metadata.yaml and check the other values.
 # Fill in the contributors, then check the file
 checkDataPackageMetadata(metadataFile)
 #> The data package metadata are not valid:

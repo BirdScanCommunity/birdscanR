@@ -43,8 +43,6 @@
   : Add Related Identifiers to a Zenodo Record
 - [`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md)
   : Check MR1 Data Package or Collection Metadata
-- [`compileData()`](https://birdscancommunity.github.io/birdscanR/reference/compileData.md)
-  : compileData
 - [`createCollectionMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createCollectionMetadataTemplate.md)
   : Create MR1 Collection Metadata Template
 - [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md)
