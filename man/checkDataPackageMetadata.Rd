@@ -32,7 +32,6 @@ checkDataPackageMetadata(system.file("extdata", "dataPackage", "metadataTemplate
 \seealso{
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
-\code{\link{compileData}()},
 \code{\link{createCollectionMetadataTemplate}()},
 \code{\link{createDataPackage}()},
 \code{\link{createDataPackageMetadataTemplate}()},

@@ -154,7 +154,6 @@ echoData = frictionless::read_resource(dataPackage, "echo_data")
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
 \code{\link{checkDataPackageMetadata}()},
-\code{\link{compileData}()},
 \code{\link{createCollectionMetadataTemplate}()},
 \code{\link{createDataPackageMetadataTemplate}()},
 \code{\link{editDataPackageMetadata}()},
