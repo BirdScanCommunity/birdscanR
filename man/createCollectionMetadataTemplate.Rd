@@ -34,7 +34,6 @@ createCollectionMetadataTemplate(filePath = metadataFile, overwrite = TRUE)
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
 \code{\link{checkDataPackageMetadata}()},
-\code{\link{compileData}()},
 \code{\link{createDataPackage}()},
 \code{\link{createDataPackageMetadataTemplate}()},
 \code{\link{editDataPackageMetadata}()},

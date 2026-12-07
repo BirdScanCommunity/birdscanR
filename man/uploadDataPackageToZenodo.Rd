@@ -113,7 +113,6 @@ draft$url
 Other write file functions: 
 \code{\link{addZenodoRelatedIdentifiers}()},
 \code{\link{checkDataPackageMetadata}()},
-\code{\link{compileData}()},
 \code{\link{createCollectionMetadataTemplate}()},
 \code{\link{createDataPackage}()},
 \code{\link{createDataPackageMetadataTemplate}()},
