@@ -3,8 +3,8 @@
 #' @description [createDataPackageMetadataTemplate()] writes a commented YAML
 #' template with the package-level metadata of an MR1 data package: campaign ID,
 #' title, description, version, owner, licence, embargo, keywords, contributors
-#' (with ORCID, affiliation, DataCite roles and embargo request type), related
-#' identifiers and suggested citation. Fill in the template and pass its path to
+#' (with ORCID, affiliation, DataCite roles and embargo request type), funding
+#' (funders and awards), related identifiers and suggested citation. Fill in the template and pass its path to
 #' the `metadata` argument of [createDataPackage()], and check it first with
 #' [checkDataPackageMetadata()]. To fill in the metadata in a form instead of
 #' a text editor, use [editDataPackageMetadata()].
@@ -288,14 +288,14 @@ checkDataPackageMetadata = function(metadata) {
     }
   }
 
-  # Licence, contributors and related identifiers
+  # Licence, contributors, funding and related identifiers
   # ============================================================================
   problems = c(problems, .checkSharedMetadata(md))
 
   return(unique(problems))
 }
 
-#' Check the licence, contributors and related identifiers of metadata
+#' Check the licence, contributors, funding and related identifiers of metadata
 #' @description Shared by the metadata checks of data packages and collections.
 #' @param md named list with metadata
 #' @param embargoRequestType logical. Must each contributor have an
@@ -356,6 +356,10 @@ checkDataPackageMetadata = function(metadata) {
       problems = c(problems, "At least one contributor must have the role 'ContactPerson'.")
     }
   }
+
+  # Funding
+  # ============================================================================
+  problems = c(problems, .checkFunding(md$funding))
 
   # Related identifiers
   # ============================================================================
@@ -452,6 +456,7 @@ checkDataPackageMetadata = function(metadata) {
     embargo = format(embargo, "%Y-%m-%d"),
     keywords = .jsonArray(unlist(md$keywords)),
     contributors = contributors,
+    funding = .cleanFunding(md$funding),
     relatedIdentifiers = md$relatedIdentifiers,
     bibliographicCitation = md$bibliographicCitation %||%
       .buildCitation(md, format(Sys.Date(), "%Y")),

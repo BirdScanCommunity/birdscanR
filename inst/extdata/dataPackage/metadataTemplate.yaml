@@ -73,6 +73,29 @@ contributors:
     roles: [ContactPerson, DataCurator]
     embargoRequestType: 1
 
+# Funding (optional): funders and awards (grants) that paid for the radar
+# campaign or the dataset. One entry per award, or per funder without award.
+#   funderName:       name of the funder
+#   funderIdentifier: ROR of the funder as URL, see https://ror.org
+#                     (recommended: needed to find the award on Zenodo)
+#   awardNumber:      grant number, between quotes
+#   awardTitle:       title of the project
+#   awardURI:         web page or DOI of the project, as URL
+# Each entry needs a funderName or funderIdentifier; the rest is optional.
+# Zenodo has a list of awards of many large funders (e.g. the European
+# Commission and the Swiss National Science Foundation). An award in that list
+# is found by funderIdentifier and awardNumber, and is then linked with the
+# title and web page known to Zenodo. Other awards are added as given here.
+# Example (remove the '#' to use it):
+#   - funderName: Swiss National Science Foundation
+#     funderIdentifier: https://ror.org/00yjd3n13
+#     awardNumber: "187775"
+#   - funderName: Example Foundation
+#     awardNumber: "2024-17"
+#     awardTitle: Title of the project
+#     awardURI: https://www.example.org/project
+funding:
+
 # Related identifiers (optional), DataCite relation types, e.g. IsPartOf
 # (owner collection), IsCitedBy, IsDocumentedBy, IsDerivedFrom.
 relatedIdentifiers:

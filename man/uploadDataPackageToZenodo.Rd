@@ -62,6 +62,9 @@ rights holder;
 \item licence, and the embargo: if the embargo date is in the future, the record
 is \code{embargoed} (metadata public, files restricted until that date),
 otherwise \code{open};
+\item funding: funders and awards. Awards in Zenodo's list (found by the ROR of
+the funder and the award number) are linked to that list; others are added
+as given;
 \item location of the site, and the period of the data (\code{Collected});
 \item the suggested citation, and the contact person(s) for data requests during
 the embargo, in the description and notes.
@@ -78,7 +81,8 @@ version of that record (with a new DOI) instead of a new record. All versions
 share the concept DOI of the record. The files of the previous version are
 replaced, and the related identifiers of the previous version that are not
 in the package (e.g. \code{IsPartOf} links to collections, see
-\code{\link[=addZenodoRelatedIdentifiers]{addZenodoRelatedIdentifiers()}}) are kept.
+\code{\link[=addZenodoRelatedIdentifiers]{addZenodoRelatedIdentifiers()}}) are kept. The funding of the previous
+version is kept if the package has no funding.
 }
 \examples{
 \dontrun{

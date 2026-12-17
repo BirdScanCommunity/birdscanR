@@ -19,8 +19,8 @@
 #' `time_bin` and `altitude_bin` (refer to radar database tables that are not
 #' part of the package).
 #' The package-level metadata (title, description, owner, licence, embargo,
-#' contributors with ORCID and DataCite roles, related identifiers, suggested
-#' citation) are read from `metadata`. Spatial and temporal coverage, the
+#' contributors with ORCID and DataCite roles, funding, related identifiers,
+#' suggested citation) are read from `metadata`. Spatial and temporal coverage, the
 #' applied filters and the provenance (database, birdscanR and classifier
 #' versions) are added automatically.
 #'

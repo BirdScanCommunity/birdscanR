@@ -103,6 +103,12 @@ addZenodoRelatedIdentifiers = function(doi,
     return(invisible(list(id = recordId, url = recordUrl, added = 0L, published = FALSE)))
   }
 
+  # Funding of the record: the deposit API used below does not keep it, so it is
+  # removed from the metadata and added again
+  # ==============================================================================
+  inEdit = !published || identical(deposition$state, "inprogress")
+  funding = .getZenodoFunding(recordId, baseUrl, token, draft = inEdit)
+
   # Open an edit of a published record (not needed if an edit is already open)
   # ==============================================================================
   editOpened = FALSE
@@ -115,6 +121,7 @@ addZenodoRelatedIdentifiers = function(doi,
   # ==============================================================================
   metadata = deposition$metadata
   metadata$related_identifiers = merged
+  metadata$grants = NULL
   if (published) {
     # The DOI of a published record is registered and kept by Zenodo: do not
     # send it (Zenodo would take it for an external DOI) nor ask for a new one
@@ -126,6 +133,7 @@ addZenodoRelatedIdentifiers = function(doi,
   tryCatch(
     {
       .zenodoRequest(depositionUrl, token, method = "PUT", json = list(metadata = metadata))
+      if (length(funding) > 0) .setZenodoFunding(recordId, funding, baseUrl, token)
       if (published && publish) {
         .zenodoRequest(paste0(depositionUrl, "/actions/publish"), token, method = "POST")
       }

@@ -36,6 +36,8 @@
 - Bug Fix: `mergeVisibilityAndManualBlindTimes()` warned about overlapping manual blind times whenever more than one manual blind time was given, also when they did not overlap.
 - Bug Fix: the documentation of `loadManualBlindTimes()` suggested writing the example blind times with `write.csv()`, which adds a header row that is then read as a blind time.
 - Some smaller bug fixes: (#63, [commit 41288aa](https://github.com/BirdScanCommunity/birdscanR/commit/41288aa18898c95958372c5668f942b8ea9626a8)). 
+- New functionality: the metadata of data packages and collections can now include `funding` (funders and awards). It is checked, can be filled in with `editDataPackageMetadata()`, is written to `datapackage.json`, combined by `mergeDataPackages()`, and added to the Zenodo record by `uploadDataPackageToZenodo()` and `uploadCollectionToZenodo()`. Awards in Zenodo's own list (e.g. of the European Commission and the Swiss National Science Foundation) are linked to it; others are added as given.
+- Bug fix: `addZenodoRelatedIdentifiers()` and new versions of records now keep the funding of a Zenodo record. Before, funders without an award were lost, and records with an award that is not in Zenodo's own list could not be updated.
 
 # birdscanR 0.3.0
 

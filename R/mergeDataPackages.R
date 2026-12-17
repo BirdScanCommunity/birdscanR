@@ -14,7 +14,7 @@
 #' The merged package keeps the metadata of each campaign in the property
 #' `mr1dp:campaigns` (title, version, DOI, owner, licences, embargo, period,
 #' site, suggested citation and Zenodo information), and lists the packages as
-#' `sources`. Contributors, licences and keywords are combined; contributors
+#' `sources`. Contributors, funding, licences and keywords are combined; contributors
 #' with the same ORCID (or name) are listed once. Use [citeDataPackages()] to
 #' cite the merged data.
 #'
@@ -182,6 +182,7 @@ mergeDataPackages = function(packages) {
       version               = p$version,
       id                    = p$id,
       owner                 = p$owner,
+      funding               = p$funding,
       licenses              = p$licenses,
       embargo               = p$embargo,
       temporal              = p$temporal,
@@ -193,13 +194,20 @@ mergeDataPackages = function(packages) {
   })
   names(campaigns) = campaignIDs
 
-  # Combined contributors (one per ORCID or name), licences and keywords
+  # Combined contributors (one per ORCID or name), funding, licences and keywords
   # ============================================================================
   contributors = list()
   for (p in packages) {
     for (ctb in p$contributors) {
       key = ctb$path %||% ctb$title %||% ""
       if (!key %in% names(contributors)) contributors[[key]] = ctb
+    }
+  }
+  funding = list()
+  for (p in packages) {
+    for (entry in p$funding) {
+      key = paste(entry$funderIdentifier %||% entry$funderName, entry$awardNumber %||% entry$awardTitle %||% "")
+      if (!key %in% names(funding)) funding[[key]] = entry
     }
   }
   licenses = list()
@@ -223,6 +231,7 @@ mergeDataPackages = function(packages) {
     licenses = unname(licenses),
     keywords = .jsonArray(unique(unlist(lapply(packages, function(p) p$keywords)))),
     contributors = unname(contributors),
+    funding = if (length(funding) > 0) unname(funding),
     sources = lapply(seq_along(packages), function(i) {
       src = list(title = packages[[i]]$title %||% campaignIDs[i], path = packages[[i]]$id)
       src[!vapply(src, is.null, logical(1))]

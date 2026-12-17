@@ -19,8 +19,8 @@ The path of the written file, invisibly.
 \code{\link[=createCollectionMetadataTemplate]{createCollectionMetadataTemplate()}} writes a commented YAML
 template with the metadata of a collection of MR1 records on Zenodo:
 collection ID, level (\code{owner} or \code{community}), title, description, version,
-owner, licence, keywords, contributors, members (DOIs of the records in the
-collection), related identifiers and suggested citation. Fill in the
+owner, licence, keywords, contributors, funding, members (DOIs of the records
+in the collection), related identifiers and suggested citation. Fill in the
 template and pass its path to the \code{metadata} argument of
 \code{\link[=uploadCollectionToZenodo]{uploadCollectionToZenodo()}}.
 }
