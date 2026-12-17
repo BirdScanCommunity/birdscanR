@@ -66,6 +66,7 @@ test_that("uploadDataPackageToZenodo() creates a new version of a published reco
         related_identifiers = list(list(identifier = "10.5281/zenodo.900", relation = "isPartOf", scheme = "doi"))
       ))
     },
+    "GET /api/records/101$" = function(req) list(metadata = list()),
     "POST /api/deposit/depositions/101/actions/newversion$" = function(req) {
       list(id = 101, links = list(latest_draft = paste0(base, "/api/deposit/depositions/102")))
     },
@@ -84,21 +85,22 @@ test_that("uploadDataPackageToZenodo() creates a new version of a published reco
   expect_identical(draft$doi, "10.5072/zenodo.102")
 
   calls = requestSummary(log)
-  expect_identical(calls[1:6], c(
+  expect_identical(calls[1:7], c(
     "GET /api/records/100/versions/latest",
     "GET /api/deposit/depositions/101",
+    "GET /api/records/101",
     "POST /api/deposit/depositions/101/actions/newversion",
     "GET /api/deposit/depositions/102",
     "DELETE /api/deposit/depositions/102/files/f1",
     "DELETE /api/deposit/depositions/102/files/f2"
   ))
-  expect_identical(calls[7], "PUT /api/deposit/depositions/102")
+  expect_identical(calls[8], "PUT /api/deposit/depositions/102")
   expect_identical(sum(grepl("^PUT /api/files/bucket-102/", calls)), 6L)
   expect_identical(calls[length(calls)], "PUT /api/deposit/depositions/102")
   expect_false(any(grepl("publish", calls)))
 
   # The DOI of the new version is reserved: no old DOI is sent
-  reserveBody = log$requests[[7]]$body$metadata
+  reserveBody = log$requests[[8]]$body$metadata
   expect_null(reserveBody$doi)
   expect_true(reserveBody$prereserve_doi)
 
@@ -160,6 +162,7 @@ test_that("addZenodoRelatedIdentifiers() edits a published record, and publishes
   routes = list(
     "GET /api/records/100/versions/latest$" = function(req) list(id = 101),
     "GET /api/deposit/depositions/101$" = function(req) publishedRecord(),
+    "GET /api/records/101$" = function(req) list(metadata = list()),
     "POST /actions/(edit|publish)$" = function(req) list(id = 101),
     "PUT /api/deposit/depositions/101$" = function(req) list(id = 101)
   )
@@ -175,10 +178,11 @@ test_that("addZenodoRelatedIdentifiers() edits a published record, and publishes
   expect_identical(requestSummary(log), c(
     "GET /api/records/100/versions/latest",
     "GET /api/deposit/depositions/101",
+    "GET /api/records/101",
     "POST /api/deposit/depositions/101/actions/edit",
     "PUT /api/deposit/depositions/101"
   ))
-  body = log$requests[[4]]$body$metadata
+  body = log$requests[[5]]$body$metadata
   expect_null(body$prereserve_doi)
   expect_null(body$doi)
   expect_identical(body$title, "A campaign")
@@ -189,7 +193,7 @@ test_that("addZenodoRelatedIdentifiers() edits a published record, and publishes
   httr2::local_mocked_responses(mockRouter(log, routes))
   result = suppressMessages(addZenodoRelatedIdentifiers("10.5281/zenodo.100", isPartOf, token = "test-token", sandbox = TRUE, publish = TRUE))
   expect_true(result$published)
-  expect_identical(requestSummary(log)[5], "POST /api/deposit/depositions/101/actions/publish")
+  expect_identical(requestSummary(log)[6], "POST /api/deposit/depositions/101/actions/publish")
 })
 
 test_that("addZenodoRelatedIdentifiers() changes nothing if the links exist, and never publishes a draft", {
@@ -212,13 +216,14 @@ test_that("addZenodoRelatedIdentifiers() changes nothing if the links exist, and
   httr2::local_mocked_responses(mockRouter(log, list(
     "GET /versions/latest$" = function(req) httr2::response_json(status_code = 404, body = list(message = "Not found")),
     "GET /api/deposit/depositions/101$" = function(req) publishedRecord(state = "unsubmitted", submitted = FALSE),
+    "GET /api/records/101/draft$" = function(req) list(metadata = list()),
     "PUT /api/deposit/depositions/101$" = function(req) list(id = 101)
   )))
   result = suppressMessages(addZenodoRelatedIdentifiers(101, isPartOf, token = "test-token", sandbox = TRUE, publish = TRUE))
   expect_false(result$published)
   calls = requestSummary(log)
   expect_false(any(grepl("actions/", calls)))
-  expect_true(log$requests[[3]]$body$metadata$prereserve_doi)
+  expect_true(log$requests[[4]]$body$metadata$prereserve_doi)
 })
 
 test_that("addZenodoRelatedIdentifiers() discards the edit when the update fails", {
@@ -227,6 +232,7 @@ test_that("addZenodoRelatedIdentifiers() discards the edit when the update fails
   httr2::local_mocked_responses(mockRouter(log, list(
     "GET /versions/latest$" = function(req) list(id = 101),
     "GET /api/deposit/depositions/101$" = function(req) publishedRecord(),
+    "GET /api/records/101$" = function(req) list(metadata = list()),
     "POST /actions/(edit|discard)$" = function(req) list(id = 101),
     "PUT /api/deposit/depositions/101$" = function(req) {
       httr2::response_json(status_code = 400, body = list(
@@ -238,5 +244,5 @@ test_that("addZenodoRelatedIdentifiers() discards the edit when the update fails
   err = expect_error(addZenodoRelatedIdentifiers(101, isPartOf, token = "test-token", sandbox = TRUE))
   expect_match(conditionMessage(err), "Invalid relation")
   expect_match(conditionMessage(err), "were not changed")
-  expect_identical(requestSummary(log)[5], "POST /api/deposit/depositions/101/actions/discard")
+  expect_identical(requestSummary(log)[6], "POST /api/deposit/depositions/101/actions/discard")
 })

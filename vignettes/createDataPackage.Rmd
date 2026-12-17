@@ -209,6 +209,21 @@ A few points to consider when you fill it in:
 - **embargoRequestType**: how a contributor wants to be involved when someone
   requests the data during the embargo: `1` = contact me (potential
   collaborator), `2` = citation only.
+- **funding** (optional): the funders and awards (grants) that paid for the
+  campaign or the dataset. Give the ROR of the funder (`funderIdentifier`, see
+  <https://ror.org>) and the `awardNumber` whenever possible. Zenodo has a list
+  of the awards of many large funders, e.g. the European Commission and the
+  Swiss National Science Foundation; an award in that list is linked to it, with
+  the title and web page known to Zenodo. Other awards and funders are added as
+  you describe them (`funderName`, `awardNumber`, `awardTitle`, `awardURI`):
+  ```yaml
+  funding:
+    - funderName: Swiss National Science Foundation
+      funderIdentifier: https://ror.org/00yjd3n13
+      awardNumber: "187775"
+    - funderName: Example Foundation
+      awardTitle: Title of the project
+  ```
 
 You can also build or adjust the metadata in R, and pass a list instead of a
 file. Here, for example, we add a second contributor:
@@ -434,6 +449,7 @@ draft$doi
 | Access                | embargoed until `embargo` (files restricted, metadata public), or open if the embargo has passed |
 | Additional notes      | the contact person(s) for data requests during the embargo         |
 | Keywords              | `keywords`                                                          |
+| Funding               | `funding`; awards in Zenodo's list are linked to it                 |
 | Related works         | `relatedIdentifiers`                                                |
 | Locations, dates      | site coordinates, and the period of the data (`Collected`)         |
 | Communities           | the BirdScan MR1 community (`birdscanmr1community`)                 |

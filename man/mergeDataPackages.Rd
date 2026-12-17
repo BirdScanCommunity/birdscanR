@@ -30,7 +30,7 @@ filled with \code{NA}.
 The merged package keeps the metadata of each campaign in the property
 \code{mr1dp:campaigns} (title, version, DOI, owner, licences, embargo, period,
 site, suggested citation and Zenodo information), and lists the packages as
-\code{sources}. Contributors, licences and keywords are combined; contributors
+\code{sources}. Contributors, funding, licences and keywords are combined; contributors
 with the same ORCID (or name) are listed once. Use \code{\link[=citeDataPackages]{citeDataPackages()}} to
 cite the merged data.
 

@@ -120,14 +120,22 @@ editDataPackageMetadata = function(filePath, dbExtract = NULL, countryCode = NUL
   )
 }
 
+#' Empty funding entry of the form
+#' @noRd
+.blankFunding = function() {
+  list(funderName = "", funderIdentifier = "", awardNumber = "", awardTitle = "", awardURI = "")
+}
+
 #' Build package metadata from the values of the form
 #' @param values named list with the main fields of the form (strings)
 #' @param contributors list of contributors as in the form (strings, roles as
 #' character vector)
 #' @param base metadata the form started from (keeps fields not in the form)
+#' @param funding list of funding entries as in the form (strings); entries
+#' without any value are left out
 #' @return named list with package metadata
 #' @noRd
-.formToMetadata = function(values, contributors, base) {
+.formToMetadata = function(values, contributors, base, funding = base$funding) {
   clean = function(x) {
     x = trimws(paste(x %||% "", collapse = " "))
     if (nzchar(x)) x else NULL
@@ -165,6 +173,15 @@ editDataPackageMetadata = function(filePath, dbExtract = NULL, countryCode = NUL
       Filter(Negate(is.null), out)
     })
   })
+  funding = lapply(funding, function(entry) {
+    out = lapply(entry, clean)
+    if (grepl("^(ror\\.org/)?0[a-z0-9]{6}[0-9]{2}$", out$funderIdentifier %||% "")) {
+      out$funderIdentifier = paste0("https://ror.org/", sub("^ror\\.org/", "", out$funderIdentifier))
+    }
+    Filter(Negate(is.null), out)
+  })
+  funding = Filter(length, funding)
+  md["funding"] = list(if (length(funding) > 0) funding)
   md
 }
 
@@ -251,6 +268,13 @@ editDataPackageMetadata = function(filePath, dbExtract = NULL, countryCode = NUL
         ),
         shiny::uiOutput("contributors"),
         shiny::actionButton("addContributor", "Add contributor", icon = shiny::icon("user-plus")),
+        shiny::h3("Funding"),
+        shiny::p(
+          "Funders and awards (grants) that paid for the campaign or the dataset (optional).",
+          "With the ROR of the funder (see ror.org) and the award number, Zenodo can link the award to its own list."
+        ),
+        shiny::uiOutput("funding"),
+        shiny::actionButton("addFunding", "Add funding", icon = shiny::icon("plus")),
         shiny::h3("Citation"),
         textField(
           "bibliographicCitation", "Suggested citation (optional)", md$bibliographicCitation,
@@ -323,6 +347,36 @@ editDataPackageMetadata = function(filePath, dbExtract = NULL, countryCode = NUL
   )
 }
 
+#' Form fields of one funding entry
+#' @noRd
+.fundingUi = function(i, entry) {
+  field = function(width, name, label, placeholder = NULL) {
+    shiny::column(width, shiny::textInput(paste0("fnd_", name, "_", i), .formLabel(label, name),
+      as.character(entry[[name]] %||% ""),
+      width = "100%", placeholder = placeholder
+    ))
+  }
+  shiny::div(
+    class = "mr1-contributor",
+    shiny::fluidRow(
+      shiny::column(10, shiny::h4(paste("Funding", i))),
+      shiny::column(2, shiny::tags$button(
+        type = "button", class = "btn btn-link", "Remove",
+        onclick = sprintf("Shiny.setInputValue('removeFunding', %d, {priority: 'event'})", i)
+      ))
+    ),
+    shiny::fluidRow(
+      field(6, "funderName", "Funder"),
+      field(6, "funderIdentifier", "ROR of the funder", "https://ror.org/...")
+    ),
+    shiny::fluidRow(
+      field(4, "awardNumber", "Award number"),
+      field(8, "awardTitle", "Award title")
+    ),
+    shiny::fluidRow(field(12, "awardURI", "Web page or DOI of the award", "https://..."))
+  )
+}
+
 #' Server of the metadata form
 #' @noRd
 .metadataFormServer = function(md, filePath) {
@@ -360,9 +414,36 @@ editDataPackageMetadata = function(filePath, dbExtract = NULL, countryCode = NUL
       contributors(currentContributors()[-input$removeContributor])
     })
 
+    funding = shiny::reactiveVal(lapply(.cleanFunding(md$funding), function(entry) {
+      utils::modifyList(.blankFunding(), entry)
+    }) %||% list())
+
+    # Funding as currently filled in
+    currentFunding = function() {
+      stored = funding()
+      lapply(seq_along(stored), function(i) {
+        # Not yet shown in the browser: use the stored values
+        if (is.null(input[[paste0("fnd_funderName_", i)]])) {
+          return(stored[[i]])
+        }
+        fields = names(.blankFunding())
+        stats::setNames(lapply(fields, function(field) input[[paste0("fnd_", field, "_", i)]]), fields)
+      })
+    }
+
+    output$funding = shiny::renderUI({
+      shiny::tagList(lapply(seq_along(funding()), function(i) .fundingUi(i, funding()[[i]])))
+    })
+    shiny::observeEvent(input$addFunding, {
+      funding(c(currentFunding(), list(.blankFunding())))
+    })
+    shiny::observeEvent(input$removeFunding, {
+      funding(currentFunding()[-input$removeFunding])
+    })
+
     metadata = shiny::reactive({
       values = stats::setNames(lapply(mainFields, function(f) input[[f]]), mainFields)
-      .formToMetadata(values, currentContributors(), md)
+      .formToMetadata(values, currentContributors(), md, currentFunding())
     })
 
     output$status = shiny::renderUI({
