@@ -14,6 +14,9 @@ rights holder;
 licence, and the embargo: if the embargo date is in the future, the record
 is embargoed (metadata public, files restricted until that date),
 otherwise open;
+funding: funders and awards. Awards in Zenodo's list (found by the ROR of
+the funder and the award number) are linked to that list; others are added
+as given;
 location of the site, and the period of the data (Collected);
 the suggested citation, and the contact person(s) for data requests during
 the embargo, in the description and notes.
@@ -29,7 +32,8 @@ version of that record (with a new DOI) instead of a new record. All versions
 share the concept DOI of the record. The files of the previous version are
 replaced, and the related identifiers of the previous version that are not
 in the package (e.g. IsPartOf links to collections, see
-addZenodoRelatedIdentifiers()) are kept."><meta property="og:description" content="uploadDataPackageToZenodo() uploads an MR1 data package,
+addZenodoRelatedIdentifiers()) are kept. The funding of the previous
+version is kept if the package has no funding."><meta property="og:description" content="uploadDataPackageToZenodo() uploads an MR1 data package,
 written to disk by createDataPackage(), to Zenodo as
 a draft record: either a new record, or a new version of an existing
 record. The function never publishes the record: check the draft on Zenodo
@@ -44,6 +48,9 @@ rights holder;
 licence, and the embargo: if the embargo date is in the future, the record
 is embargoed (metadata public, files restricted until that date),
 otherwise open;
+funding: funders and awards. Awards in Zenodo's list (found by the ROR of
+the funder and the award number) are linked to that list; others are added
+as given;
 location of the site, and the period of the data (Collected);
 the suggested citation, and the contact person(s) for data requests during
 the embargo, in the description and notes.
@@ -59,7 +66,8 @@ version of that record (with a new DOI) instead of a new record. All versions
 share the concept DOI of the record. The files of the previous version are
 replaced, and the related identifiers of the previous version that are not
 in the package (e.g. IsPartOf links to collections, see
-addZenodoRelatedIdentifiers()) are kept."></head><body>
+addZenodoRelatedIdentifiers()) are kept. The funding of the previous
+version is kept if the package has no funding."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -115,6 +123,9 @@ rights holder;</p></li>
 <li><p>licence, and the embargo: if the embargo date is in the future, the record
 is <code>embargoed</code> (metadata public, files restricted until that date),
 otherwise <code>open</code>;</p></li>
+<li><p>funding: funders and awards. Awards in Zenodo's list (found by the ROR of
+the funder and the award number) are linked to that list; others are added
+as given;</p></li>
 <li><p>location of the site, and the period of the data (<code>Collected</code>);</p></li>
 <li><p>the suggested citation, and the contact person(s) for data requests during
 the embargo, in the description and notes.</p></li>
@@ -128,7 +139,8 @@ version of that record (with a new DOI) instead of a new record. All versions
 share the concept DOI of the record. The files of the previous version are
 replaced, and the related identifiers of the previous version that are not
 in the package (e.g. <code>IsPartOf</code> links to collections, see
-<code><a href="addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers()</a></code>) are kept.</p>
+<code><a href="addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers()</a></code>) are kept. The funding of the previous
+version is kept if the package has no funding.</p>
     </div>
 
     <div class="section level2">

@@ -4,8 +4,9 @@
 with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords,
 contributors (with ORCID, affiliation, DataCite roles and embargo
-request type), related identifiers and suggested citation. Fill in the
-template and pass its path to the `metadata` argument of
+request type), funding (funders and awards), related identifiers and
+suggested citation. Fill in the template and pass its path to the
+`metadata` argument of
 [`createDataPackage()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackage.md),
 and check it first with
 [`checkDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/checkDataPackageMetadata.md).
@@ -97,7 +98,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmpwqZTU2/CH_Sempach_2024_metadata.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmpuS0C5o/CH_Sempach_2024_metadata.yaml and check the other values.
 # Fill in the contributors, then check the file
 checkDataPackageMetadata(metadataFile)
 #> The data package metadata are not valid:

@@ -239,6 +239,29 @@ values of the template):
         roles: [ContactPerson, DataCurator]
         embargoRequestType: 1
 
+    # Funding (optional): funders and awards (grants) that paid for the radar
+    # campaign or the dataset. One entry per award, or per funder without award.
+    #   funderName:       name of the funder
+    #   funderIdentifier: ROR of the funder as URL, see https://ror.org
+    #                     (recommended: needed to find the award on Zenodo)
+    #   awardNumber:      grant number, between quotes
+    #   awardTitle:       title of the project
+    #   awardURI:         web page or DOI of the project, as URL
+    # Each entry needs a funderName or funderIdentifier; the rest is optional.
+    # Zenodo has a list of awards of many large funders (e.g. the European
+    # Commission and the Swiss National Science Foundation). An award in that list
+    # is found by funderIdentifier and awardNumber, and is then linked with the
+    # title and web page known to Zenodo. Other awards are added as given here.
+    # Example (remove the '#' to use it):
+    #   - funderName: Swiss National Science Foundation
+    #     funderIdentifier: https://ror.org/00yjd3n13
+    #     awardNumber: "187775"
+    #   - funderName: Example Foundation
+    #     awardNumber: "2024-17"
+    #     awardTitle: Title of the project
+    #     awardURI: https://www.example.org/project
+    funding:
+
     # Related identifiers (optional), DataCite relation types, e.g. IsPartOf
     # (owner collection), IsCitedBy, IsDocumentedBy, IsDerivedFrom.
     relatedIdentifiers:
@@ -268,7 +291,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmpDoalTX/CH_Sempach_2024_metadata_filled.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmpLJk9oF/CH_Sempach_2024_metadata_filled.yaml and check the other values.
 str(yaml::read_yaml(filledMetadataFile)[c("campaignID", "title", "owner")])
 #> List of 3
 #>  $ campaignID: chr "CH_Sempach_2024"
@@ -303,11 +326,14 @@ A few points to consider when you fill it in:
 - **campaignID**: `<country code>_<site>_<year>`,
   e.g. `CH_Sempach_2024`. It is used as the name of the package and of
   the output folder.
+
 - **licenses**: `CC-BY-4.0` or `CC-BY-NC-4.0`.
+
 - **embargo**: the date until which the data files stay restricted on
   Zenodo. The metadata (and thus the existence of the dataset, its
   contributors and how to contact them) are always public. If you leave
   it empty, the embargo ends 5 years after the last data in the package.
+
 - **contributors**: list everyone who should get credit for the dataset.
   Each contributor needs one or more roles out of `ContactPerson`,
   `ProjectLeader`, `DataCollector`, `DataCurator`, `Researcher`,
@@ -315,9 +341,28 @@ A few points to consider when you fill it in:
   `ContactPerson`. Give the ORCID of each contributor whenever possible:
   it is used to merge the contributors of all campaigns into the
   creators of the collections.
+
 - **embargoRequestType**: how a contributor wants to be involved when
   someone requests the data during the embargo: `1` = contact me
   (potential collaborator), `2` = citation only.
+
+- **funding** (optional): the funders and awards (grants) that paid for
+  the campaign or the dataset. Give the ROR of the funder
+  (`funderIdentifier`, see <https://ror.org>) and the `awardNumber`
+  whenever possible. Zenodo has a list of the awards of many large
+  funders, e.g. the European Commission and the Swiss National Science
+  Foundation; an award in that list is linked to it, with the title and
+  web page known to Zenodo. Other awards and funders are added as you
+  describe them (`funderName`, `awardNumber`, `awardTitle`, `awardURI`):
+
+  ``` yaml
+  funding:
+    - funderName: Swiss National Science Foundation
+      funderIdentifier: https://ror.org/00yjd3n13
+      awardNumber: "187775"
+    - funderName: Example Foundation
+      awardTitle: Title of the project
+  ```
 
 You can also build or adjust the metadata in R, and pass a list instead
 of a file. Here, for example, we add a second contributor:
@@ -685,6 +730,7 @@ draft$doi
 | Access | embargoed until `embargo` (files restricted, metadata public), or open if the embargo has passed |
 | Additional notes | the contact person(s) for data requests during the embargo |
 | Keywords | `keywords` |
+| Funding | `funding`; awards in Zenodo’s list are linked to it |
 | Related works | `relatedIdentifiers` |
 | Locations, dates | site coordinates, and the period of the data (`Collected`) |
 | Communities | the BirdScan MR1 community (`birdscanmr1community`) |

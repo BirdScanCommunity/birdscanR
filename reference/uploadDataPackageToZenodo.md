@@ -23,6 +23,10 @@ an invalid package is not uploaded. The Zenodo metadata are taken from
   record is `embargoed` (metadata public, files restricted until that
   date), otherwise `open`;
 
+- funding: funders and awards. Awards in Zenodo's list (found by the ROR
+  of the funder and the award number) are linked to that list; others
+  are added as given;
+
 - location of the site, and the period of the data (`Collected`);
 
 - the suggested citation, and the contact person(s) for data requests
@@ -41,7 +45,8 @@ the previous version are replaced, and the related identifiers of the
 previous version that are not in the package (e.g. `IsPartOf` links to
 collections, see
 [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md))
-are kept.
+are kept. The funding of the previous version is kept if the package has
+no funding.
 
 ## Usage
 

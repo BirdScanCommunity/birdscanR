@@ -248,6 +248,24 @@
   ([\#63](https://github.com/BirdScanCommunity/birdscanR/issues/63),
   [commit
   41288aa](https://github.com/BirdScanCommunity/birdscanR/commit/41288aa18898c95958372c5668f942b8ea9626a8)).
+- New functionality: the metadata of data packages and collections can
+  now include `funding` (funders and awards). It is checked, can be
+  filled in with
+  [`editDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.md),
+  is written to `datapackage.json`, combined by
+  [`mergeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/mergeDataPackages.md),
+  and added to the Zenodo record by
+  [`uploadDataPackageToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.md)
+  and
+  [`uploadCollectionToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadCollectionToZenodo.md).
+  Awards in Zenodo’s own list (e.g. of the European Commission and the
+  Swiss National Science Foundation) are linked to it; others are added
+  as given.
+- Bug fix:
+  [`addZenodoRelatedIdentifiers()`](https://birdscancommunity.github.io/birdscanR/reference/addZenodoRelatedIdentifiers.md)
+  and new versions of records now keep the funding of a Zenodo record.
+  Before, funders without an award were lost, and records with an award
+  that is not in Zenodo’s own list could not be updated.
 
 ## birdscanR 0.3.0
 

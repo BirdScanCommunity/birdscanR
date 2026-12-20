@@ -17,8 +17,9 @@ packages are filled with `NA`.
 The merged package keeps the metadata of each campaign in the property
 `mr1dp:campaigns` (title, version, DOI, owner, licences, embargo,
 period, site, suggested citation and Zenodo information), and lists the
-packages as `sources`. Contributors, licences and keywords are combined;
-contributors with the same ORCID (or name) are listed once. Use
+packages as `sources`. Contributors, funding, licences and keywords are
+combined; contributors with the same ORCID (or name) are listed once.
+Use
 [`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md)
 to cite the merged data.
 
