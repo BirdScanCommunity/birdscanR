@@ -3,8 +3,8 @@
 #' @description [createCollectionMetadataTemplate()] writes a commented YAML
 #' template with the metadata of a collection of MR1 records on Zenodo:
 #' collection ID, level (`owner` or `community`), title, description, version,
-#' owner, licence, keywords, contributors, members (DOIs of the records in the
-#' collection), related identifiers and suggested citation. Fill in the
+#' owner, licence, keywords, contributors, funding, members (DOIs of the records
+#' in the collection), related identifiers and suggested citation. Fill in the
 #' template and pass its path to the `metadata` argument of
 #' [uploadCollectionToZenodo()].
 #' @param filePath Path of the YAML file to write.
@@ -67,7 +67,8 @@ createCollectionMetadataTemplate = function(filePath, overwrite = FALSE) {
 #' metadata file, increase `version`, and set `id` to the DOI of the published
 #' collection. The upload then creates a new version of the collection record.
 #' The `HasPart` links follow the new list of members; other related
-#' identifiers of the previous version are kept.
+#' identifiers of the previous version are kept, as is its funding if the
+#' metadata file has no funding.
 #' @param metadata Path to the YAML file with the collection metadata (see
 #' [createCollectionMetadataTemplate()]), or a named list with the same
 #' structure.
@@ -159,6 +160,8 @@ uploadCollectionToZenodo = function(metadata,
   token = .zenodoToken(token, sandbox)
   baseUrl = .zenodoBaseUrl(sandbox)
 
+  funding = .zenodoFunding(md$funding, baseUrl, token)
+
   # Get the latest published version of each member
   # ==============================================================================
   memberRecords = lapply(unlist(md$members), function(member) {
@@ -195,6 +198,13 @@ uploadCollectionToZenodo = function(metadata,
     }
     if (identical(previous$metadata$version, md$version)) {
       warning(paste0("The new version has the same version number as the previous one (", md$version, "). Increase 'version' in the metadata file."))
+    }
+    # Without funding in the metadata: keep the funding of the previous version
+    if (length(funding$funding) == 0) {
+      funding$funding = .getZenodoFunding(previousId, baseUrl, token, draft = FALSE)
+      if (length(funding$funding) > 0) {
+        funding$labels = paste(length(funding$funding), "entry(ies) of the previous version kept")
+      }
     }
     response = .zenodoRequest(
       paste0(baseUrl, "/api/deposit/depositions/", previousId, "/actions/newversion"), token,
@@ -235,6 +245,8 @@ uploadCollectionToZenodo = function(metadata,
         reserveMetadata = deposition$metadata
         reserveMetadata$doi = NULL
         reserveMetadata$prereserve_doi = TRUE
+        # Added again below; here, Zenodo would reject awards not in its list
+        reserveMetadata$grants = NULL
         deposition = .zenodoRequest(depositionUrl, token, method = "PUT", json = list(metadata = reserveMetadata))
         doi = .zenodoReservedDoi(deposition$metadata$prereserve_doi$doi, sandbox)
       }
@@ -252,6 +264,7 @@ uploadCollectionToZenodo = function(metadata,
       zenodoMetadata = .zenodoCollectionMetadata(md, members, doi = doi, community = community)
       zenodoMetadata$related_identifiers = .mergeZenodoRelatedIdentifiers(zenodoMetadata$related_identifiers, previousRelated)
       .zenodoRequest(depositionUrl, token, method = "PUT", json = list(metadata = zenodoMetadata))
+      if (length(funding$funding) > 0) .setZenodoFunding(deposition$id, funding$funding, baseUrl, token)
     },
     error = function(e) {
       stop(paste0(conditionMessage(e), cleanupHint), call. = FALSE)
@@ -274,6 +287,7 @@ uploadCollectionToZenodo = function(metadata,
     if (sandbox) " (sandbox)", ": ", draftUrl,
     if (!is.null(doi)) paste0("\nReserved DOI: ", doi),
     if (!is.null(conceptDoi)) paste0("\nConcept DOI: ", conceptDoi),
+    if (length(funding$labels) > 0) paste0("\nFunding: ", paste(funding$labels, collapse = "; ")),
     "\nMembers: ", nrow(members),
     if (!is.null(links)) {
       paste0(

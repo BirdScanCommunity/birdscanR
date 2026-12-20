@@ -78,6 +78,7 @@ test_that("uploadCollectionToZenodo() creates a collection draft and links the m
     "GET /api/records/222/versions/latest$" = function(req) list(id = 222),
     "GET /api/deposit/depositions/211$" = function(req) memberDeposition(211),
     "GET /api/deposit/depositions/222$" = function(req) httr2::response_json(status_code = 403, body = list(message = "Permission denied.")),
+    "GET /api/records/211$" = function(req) list(metadata = list()),
     "POST /api/deposit/depositions/211/actions/edit$" = function(req) list(id = 211),
     "PUT /api/deposit/depositions/211$" = function(req) list(id = 211)
   )))
@@ -151,6 +152,7 @@ test_that("uploadCollectionToZenodo() creates a new version with the new member 
         ))
       )
     },
+    "GET /api/records/301$" = function(req) list(metadata = list()),
     "POST /api/deposit/depositions/301/actions/newversion$" = function(req) {
       list(id = 301, links = list(latest_draft = paste0(base, "/api/deposit/depositions/302")))
     },

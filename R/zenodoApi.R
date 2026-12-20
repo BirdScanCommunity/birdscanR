@@ -55,13 +55,15 @@
 #' @param method HTTP method
 #' @param json list sent as JSON body, or NULL
 #' @param file path of a file sent as body, or NULL
+#' @param accept media type of the response, or NULL for the default of Zenodo
 #' @return parsed JSON response (list)
 #' @noRd
-.zenodoRequest = function(url, token, method = "GET", json = NULL, file = NULL) {
+.zenodoRequest = function(url, token, method = "GET", json = NULL, file = NULL, accept = NULL) {
   req = httr2::request(url)
   if (!is.null(token)) req = httr2::req_auth_bearer_token(req, token)
   req = httr2::req_method(req, method)
   req = httr2::req_user_agent(req, paste0("birdscanR/", utils::packageVersion("birdscanR")))
+  if (!is.null(accept)) req = httr2::req_headers(req, Accept = accept)
   if (!is.null(json)) req = httr2::req_body_json(req, json, auto_unbox = TRUE, null = "null", digits = NA)
   if (!is.null(file)) req = httr2::req_body_file(req, file, type = "application/octet-stream")
   req = httr2::req_error(req, body = function(resp) .zenodoErrorMessage(resp))

@@ -16,6 +16,9 @@
 #' * licence, and the embargo: if the embargo date is in the future, the record
 #'   is `embargoed` (metadata public, files restricted until that date),
 #'   otherwise `open`;
+#' * funding: funders and awards. Awards in Zenodo's list (found by the ROR of
+#'   the funder and the award number) are linked to that list; others are added
+#'   as given;
 #' * location of the site, and the period of the data (`Collected`);
 #' * the suggested citation, and the contact person(s) for data requests during
 #'   the embargo, in the description and notes.
@@ -31,7 +34,8 @@
 #' share the concept DOI of the record. The files of the previous version are
 #' replaced, and the related identifiers of the previous version that are not
 #' in the package (e.g. `IsPartOf` links to collections, see
-#' [addZenodoRelatedIdentifiers()]) are kept.
+#' [addZenodoRelatedIdentifiers()]) are kept. The funding of the previous
+#' version is kept if the package has no funding.
 #' @param packageDir Directory of the data package, i.e. the folder with
 #' `datapackage.json` written by [createDataPackage()].
 #' @param token Zenodo personal access token with the scopes `deposit:write`
@@ -149,6 +153,7 @@ uploadDataPackageToZenodo = function(packageDir,
   # Create the draft: a new record, or a new version of the latest version
   # ==============================================================================
   baseUrl = .zenodoBaseUrl(sandbox)
+  funding = .zenodoFunding(package$funding, baseUrl, token)
   if (newVersion) {
     previousId = .zenodoLatestRecordId(package$id, baseUrl, token)
     previous = .zenodoRequest(paste0(baseUrl, "/api/deposit/depositions/", previousId), token)
@@ -157,6 +162,13 @@ uploadDataPackageToZenodo = function(packageDir,
     }
     if (identical(previous$metadata$version, package$version)) {
       warning(paste0("The new version has the same version number as the previous one (", package$version, "). Increase 'version' in the metadata file."))
+    }
+    # Without funding in the metadata: keep the funding of the previous version
+    if (length(funding$funding) == 0) {
+      funding$funding = .getZenodoFunding(previousId, baseUrl, token, draft = FALSE)
+      if (length(funding$funding) > 0) {
+        funding$labels = paste(length(funding$funding), "entry(ies) of the previous version kept")
+      }
     }
     response = .zenodoRequest(
       paste0(baseUrl, "/api/deposit/depositions/", previousId, "/actions/newversion"), token,
@@ -192,6 +204,8 @@ uploadDataPackageToZenodo = function(packageDir,
         reserveMetadata = deposition$metadata
         reserveMetadata$doi = NULL
         reserveMetadata$prereserve_doi = TRUE
+        # Added again below; here, Zenodo would reject awards not in its list
+        reserveMetadata$grants = NULL
         deposition = .zenodoRequest(depositionUrl, token, method = "PUT", json = list(metadata = reserveMetadata))
         doi = .zenodoReservedDoi(deposition$metadata$prereserve_doi$doi, sandbox)
       }
@@ -218,6 +232,7 @@ uploadDataPackageToZenodo = function(packageDir,
       metadata$related_identifiers = .mergeZenodoRelatedIdentifiers(metadata$related_identifiers, previousRelated)
       if (length(metadata$related_identifiers) == 0) metadata$related_identifiers = NULL
       .zenodoRequest(depositionUrl, token, method = "PUT", json = list(metadata = metadata))
+      if (length(funding$funding) > 0) .setZenodoFunding(deposition$id, funding$funding, baseUrl, token)
     },
     error = function(e) {
       stop(paste0(conditionMessage(e), cleanupHint), call. = FALSE)
@@ -228,6 +243,7 @@ uploadDataPackageToZenodo = function(packageDir,
     if (newVersion) "Draft of a new version created on Zenodo" else "Draft record created on Zenodo",
     if (sandbox) " (sandbox)", ": ", draftUrl,
     if (!is.null(doi)) paste0("\nReserved DOI: ", doi),
+    if (length(funding$labels) > 0) paste0("\nFunding: ", paste(funding$labels, collapse = "; ")),
     "\nCheck the draft and publish it on Zenodo.",
     if (!newVersion) " Then add the DOI as 'id' to the metadata file of the campaign."
   ))

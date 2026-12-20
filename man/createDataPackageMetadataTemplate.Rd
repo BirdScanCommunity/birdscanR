@@ -32,8 +32,8 @@ The path of the written file, invisibly.
 \code{\link[=createDataPackageMetadataTemplate]{createDataPackageMetadataTemplate()}} writes a commented YAML
 template with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords, contributors
-(with ORCID, affiliation, DataCite roles and embargo request type), related
-identifiers and suggested citation. Fill in the template and pass its path to
+(with ORCID, affiliation, DataCite roles and embargo request type), funding
+(funders and awards), related identifiers and suggested citation. Fill in the template and pass its path to
 the \code{metadata} argument of \code{\link[=createDataPackage]{createDataPackage()}}, and check it first with
 \code{\link[=checkDataPackageMetadata]{checkDataPackageMetadata()}}. To fill in the metadata in a form instead of
 a text editor, use \code{\link[=editDataPackageMetadata]{editDataPackageMetadata()}}.

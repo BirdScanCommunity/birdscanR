@@ -82,7 +82,8 @@ linked are reported in a warning.
 metadata file, increase \code{version}, and set \code{id} to the DOI of the published
 collection. The upload then creates a new version of the collection record.
 The \code{HasPart} links follow the new list of members; other related
-identifiers of the previous version are kept.
+identifiers of the previous version are kept, as is its funding if the
+metadata file has no funding.
 }
 \examples{
 \dontrun{
