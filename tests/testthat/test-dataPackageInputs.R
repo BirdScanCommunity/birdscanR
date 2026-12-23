@@ -118,3 +118,14 @@ test_that("blind-time and data inputs cannot be combined with a data package", {
   expect_error(computeMTR(dataPackage = file.path(plainDir, "nothing")), "No data package found")
   expect_error(computeMTR(dataPackage = list(1)), "must be an MR1 data package")
 })
+
+test_that("saving blind times needs an output directory", {
+  message = "set 'blindTimesOutputDir'"
+  expect_error(runMTR(dataPackage = plainDir, saveBlindTimes = TRUE), message)
+  expect_error(computeDensity(saveBlindTimes = TRUE), message)
+  expect_error(createVPTS(saveBlindTimes = TRUE), message)
+
+  outDir = withr::local_tempdir()
+  runMTR(dataPackage = plainDir, saveBlindTimes = TRUE, blindTimesOutputDir = outDir)
+  expect_identical(list.files(outDir), "CH_Sempach_2024_overallBlindTimes.rds")
+})

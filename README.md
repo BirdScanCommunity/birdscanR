@@ -26,9 +26,12 @@ bins (with a height resolution of choice) as well as over time periods
 of choice (e.g., 1/2 hour, 1 hour, 1 day, day/night, the full time
 period of observation, and anything in between). Two plotting functions
 are also included to explore the data in the SQL databases and the
-resulting Migration Traffic Rate results. For details on the Migration
-Traffic Rate calculation procedures, see [Schmid et
-al. (2019)](https://doi.org/10.1111/ecog.04025).
+resulting Migration Traffic Rate results. Radar campaigns can also be
+turned into standardised, citable data packages, published on and read
+from [Zenodo](https://zenodo.org), and written as vertical profile time
+series in the [ALOFT data format](https://aloftdata.eu/vpts-csv/). For
+details on the Migration Traffic Rate calculation procedures, see
+[Schmid et al. (2019)](https://doi.org/10.1111/ecog.04025).
 
 To get started, see:
 
@@ -55,8 +58,8 @@ Or the development version from
 [GitHub](https://github.com/BirdScanCommunity/birdscanR):
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("BirdScanCommunity/birdscanR")
+# install.packages("pak")
+pak::pak("BirdScanCommunity/birdscanR")
 ```
 
 <!-- Add Usage section here once a reproducible example is possible -->

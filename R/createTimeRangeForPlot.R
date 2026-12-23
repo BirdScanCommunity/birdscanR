@@ -1,8 +1,8 @@
-#' @title Create  Time Range for Plot
+#' @title Create Time Range for Plot
 #' @description Create a list by segmenting the input time range into regular periods for plots.
 #' @author Baptiste Schmid, Birgen Haest
 #' @param startDate Per default, the first element of the input setting `timeRangeData`
-#' @param endDate Per default, the second element of the input setting `timeRangeData``
+#' @param endDate Per default, the second element of the input setting `timeRangeData`
 #' @param periodLength Duration in days of each period
 #' @param returnAsList TRUE per default, otherwise as data.frame.
 #'
@@ -11,14 +11,10 @@
 #' @export
 
 #' @examples
-#' \dontrun{
-#' # Set server, database, and other input settings
-#' # ===========================================================================
 #' # Example with seven days time window
 #' timeRangeData <- c("2024-01-01", "2024-02-15")
-#' timeRangePlot <- createTimeRangePlot(timeRangeData[1], timeRangeData[2], 7)
+#' timeRangePlot <- createTimeRangeForPlot(timeRangeData[1], timeRangeData[2], 7)
 #' print(timeRangePlot)
-#' }
 #'
 createTimeRangeForPlot = function(startDate = NULL,
                                   endDate = NULL,

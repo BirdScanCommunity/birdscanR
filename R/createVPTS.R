@@ -77,7 +77,7 @@ createVPTS = function(dbName,
                       sunriseSunset,
                       manualBlindTimes = NULL,
                       saveBlindTimes = FALSE,
-                      blindTimesOutputDir = getwd(),
+                      blindTimesOutputDir = NULL,
                       blindTimeAsMtrZero = NULL,
                       propObsTimeCutoff = 0.2,
                       blindTimes = NULL,
@@ -88,6 +88,11 @@ createVPTS = function(dbName,
   if (!is.null(dataPackage)) {
     return(.runOnDataPackage(createVPTS, match.call(), parent.frame()))
   }
+
+  # Check where the blind times should be saved
+  # =============================================================================
+  .checkBlindTimesOutputDir(saveBlindTimes, blindTimesOutputDir)
+
   # Check if there is at least one echo in the echo dataset
   # =============================================================================
   if (nrow(echoes) == 0) {
