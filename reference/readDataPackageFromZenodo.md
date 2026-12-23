@@ -17,9 +17,12 @@ Give the DOI of:
 
 The files are downloaded to `outputDirPath`, in one folder per Zenodo
 record. Files that were already downloaded (same checksum) are not
-downloaded again. Each package gets the property `mr1dp:zenodo`, with
-the DOI, concept DOI, version and the collections (`isPartOf`) of its
-Zenodo record.
+downloaded again. If the connection is lost or Zenodo is briefly not
+available, the download is tried again up to 3 times. A file is only
+saved when it is complete (same checksum as on Zenodo); after an error,
+run the function again to download the files that are still missing.
+Each package gets the property `mr1dp:zenodo`, with the DOI, concept
+DOI, version and the collections (`isPartOf`) of its Zenodo record.
 [`citeDataPackages()`](https://birdscancommunity.github.io/birdscanR/reference/citeDataPackages.md)
 uses these to cite the data.
 

@@ -33,7 +33,12 @@ share the concept DOI of the record. The files of the previous version are
 replaced, and the related identifiers of the previous version that are not
 in the package (e.g. IsPartOf links to collections, see
 addZenodoRelatedIdentifiers()) are kept. The funding of the previous
-version is kept if the package has no funding."><meta property="og:description" content="uploadDataPackageToZenodo() uploads an MR1 data package,
+version is kept if the package has no funding.
+Interrupted uploads. If the connection is lost or Zenodo is briefly not
+available, the upload is tried again up to 3 times. If it still fails, a
+partly filled draft is left on Zenodo. Run the function again with
+resume = TRUE to finish that draft: files that were already uploaded are
+not uploaded again."><meta property="og:description" content="uploadDataPackageToZenodo() uploads an MR1 data package,
 written to disk by createDataPackage(), to Zenodo as
 a draft record: either a new record, or a new version of an existing
 record. The function never publishes the record: check the draft on Zenodo
@@ -67,7 +72,12 @@ share the concept DOI of the record. The files of the previous version are
 replaced, and the related identifiers of the previous version that are not
 in the package (e.g. IsPartOf links to collections, see
 addZenodoRelatedIdentifiers()) are kept. The funding of the previous
-version is kept if the package has no funding."></head><body>
+version is kept if the package has no funding.
+Interrupted uploads. If the connection is lost or Zenodo is briefly not
+available, the upload is tried again up to 3 times. If it still fails, a
+partly filled draft is left on Zenodo. Run the function again with
+resume = TRUE to finish that draft: files that were already uploaded are
+not uploaded again."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -75,7 +85,7 @@ version is kept if the package has no funding."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9038</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9039</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,6 +151,11 @@ replaced, and the related identifiers of the previous version that are not
 in the package (e.g. <code>IsPartOf</code> links to collections, see
 <code><a href="addZenodoRelatedIdentifiers.html">addZenodoRelatedIdentifiers()</a></code>) are kept. The funding of the previous
 version is kept if the package has no funding.</p>
+<p><strong>Interrupted uploads.</strong> If the connection is lost or Zenodo is briefly not
+available, the upload is tried again up to 3 times. If it still fails, a
+partly filled draft is left on Zenodo. Run the function again with
+<code>resume = TRUE</code> to finish that draft: files that were already uploaded are
+not uploaded again.</p>
     </div>
 
     <div class="section level2">
@@ -151,7 +166,8 @@ version is kept if the package has no funding.</p>
 <span>  sandbox <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  community <span class="op">=</span> <span class="st">"birdscanmr1community"</span>,</span>
 <span>  addDoi <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  newVersion <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  newVersion <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  resume <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -194,6 +210,14 @@ the local <code>datapackage.json</code> before the upload.</p></dd>
 Zenodo record given by the <code>id</code> (DOI) of the package; if <code>FALSE</code>, create a
 new record. Default is <code>NULL</code>: a new version if the package has a Zenodo DOI
 as <code>id</code>, otherwise a new record.</p></dd>
+
+
+<dt id="arg-resume">resume<a class="anchor" aria-label="anchor" href="#arg-resume"></a></dt>
+<dd><p>logical. If <code>TRUE</code>, finish the draft of an earlier upload that
+was interrupted, instead of creating a new draft. The draft is found by the
+DOI that was written as <code>id</code> in the local <code>datapackage.json</code>. Files in the
+draft that differ from the package are replaced, and the metadata of the
+draft are overwritten. <code>newVersion</code> is then ignored. Default is <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

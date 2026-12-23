@@ -48,6 +48,12 @@ collections, see
 are kept. The funding of the previous version is kept if the package has
 no funding.
 
+**Interrupted uploads.** If the connection is lost or Zenodo is briefly
+not available, the upload is tried again up to 3 times. If it still
+fails, a partly filled draft is left on Zenodo. Run the function again
+with `resume = TRUE` to finish that draft: files that were already
+uploaded are not uploaded again.
+
 ## Usage
 
 ``` r
@@ -57,7 +63,8 @@ uploadDataPackageToZenodo(
   sandbox = FALSE,
   community = "birdscanmr1community",
   addDoi = TRUE,
-  newVersion = NULL
+  newVersion = NULL,
+  resume = FALSE
 )
 ```
 
@@ -100,6 +107,15 @@ uploadDataPackageToZenodo(
   record given by the `id` (DOI) of the package; if `FALSE`, create a
   new record. Default is `NULL`: a new version if the package has a
   Zenodo DOI as `id`, otherwise a new record.
+
+- resume:
+
+  logical. If `TRUE`, finish the draft of an earlier upload that was
+  interrupted, instead of creating a new draft. The draft is found by
+  the DOI that was written as `id` in the local `datapackage.json`.
+  Files in the draft that differ from the package are replaced, and the
+  metadata of the draft are overwritten. `newVersion` is then ignored.
+  Default is `FALSE`.
 
 ## Value
 

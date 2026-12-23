@@ -11,7 +11,10 @@ of each campaign of each owner collection of the community collection.
 
 The files are downloaded to outputDirPath, in one folder per Zenodo
 record. Files that were already downloaded (same checksum) are not
-downloaded again. Each package gets the property mr1dp:zenodo, with the
+downloaded again. If the connection is lost or Zenodo is briefly not
+available, the download is tried again up to 3 times. A file is only saved
+when it is complete (same checksum as on Zenodo); after an error, run the
+function again to download the files that are still missing. Each package gets the property mr1dp:zenodo, with the
 DOI, concept DOI, version and the collections (isPartOf) of its Zenodo
 record. citeDataPackages() uses these to cite the data.
 With several packages, merge = TRUE (default) merges them into one data
@@ -31,7 +34,10 @@ of each campaign of each owner collection of the community collection.
 
 The files are downloaded to outputDirPath, in one folder per Zenodo
 record. Files that were already downloaded (same checksum) are not
-downloaded again. Each package gets the property mr1dp:zenodo, with the
+downloaded again. If the connection is lost or Zenodo is briefly not
+available, the download is tried again up to 3 times. A file is only saved
+when it is complete (same checksum as on Zenodo); after an error, run the
+function again to download the files that are still missing. Each package gets the property mr1dp:zenodo, with the
 DOI, concept DOI, version and the collections (isPartOf) of its Zenodo
 record. citeDataPackages() uses these to cite the data.
 With several packages, merge = TRUE (default) merges them into one data
@@ -47,7 +53,7 @@ shows the end of the embargo and the contact person(s) for data requests."></hea
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9038</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9039</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +96,10 @@ read, i.e. the latest version of each campaign of an owner collection, or
 of each campaign of each owner collection of the community collection.</p></li>
 </ul><p>The files are downloaded to <code>outputDirPath</code>, in one folder per Zenodo
 record. Files that were already downloaded (same checksum) are not
-downloaded again. Each package gets the property <code>mr1dp:zenodo</code>, with the
+downloaded again. If the connection is lost or Zenodo is briefly not
+available, the download is tried again up to 3 times. A file is only saved
+when it is complete (same checksum as on Zenodo); after an error, run the
+function again to download the files that are still missing. Each package gets the property <code>mr1dp:zenodo</code>, with the
 DOI, concept DOI, version and the collections (<code>isPartOf</code>) of its Zenodo
 record. <code><a href="citeDataPackages.html">citeDataPackages()</a></code> uses these to cite the data.</p>
 <p>With several packages, <code>merge = TRUE</code> (default) merges them into one data

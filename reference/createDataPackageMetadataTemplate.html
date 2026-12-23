@@ -11,8 +11,12 @@ Without dbExtract, the template contains example values for the Sempach
 test dataset. With dbExtract, the values that can be derived from the data
 are filled in: campaign ID (&amp;lt;countryCode&amp;gt;_&amp;lt;site name&amp;gt;_&amp;lt;year(s)&amp;gt;), title
 and description (site name and the period of the echo data) and owner (the
-customer of the site). The example contributor is removed, so the
-contributors must be filled in before the metadata pass the checks."><meta property="og:description" content="createDataPackageMetadataTemplate() writes a commented YAML
+customer of the site). A country code or country name at the start of the
+site name is left out of the campaign ID and title if it is that of
+countryCode (e.g. LV_Pape gives LV_Pape_2025), and so is a year with at
+most 7 days of the period, e.g. for a campaign that ends in the first days of
+January. The example contributor is removed, so the contributors must be
+filled in before the metadata pass the checks."><meta property="og:description" content="createDataPackageMetadataTemplate() writes a commented YAML
 template with the package-level metadata of an MR1 data package: campaign ID,
 title, description, version, owner, licence, embargo, keywords, contributors
 (with ORCID, affiliation, DataCite roles and embargo request type), funding
@@ -24,8 +28,12 @@ Without dbExtract, the template contains example values for the Sempach
 test dataset. With dbExtract, the values that can be derived from the data
 are filled in: campaign ID (&amp;lt;countryCode&amp;gt;_&amp;lt;site name&amp;gt;_&amp;lt;year(s)&amp;gt;), title
 and description (site name and the period of the echo data) and owner (the
-customer of the site). The example contributor is removed, so the
-contributors must be filled in before the metadata pass the checks."></head><body>
+customer of the site). A country code or country name at the start of the
+site name is left out of the campaign ID and title if it is that of
+countryCode (e.g. LV_Pape gives LV_Pape_2025), and so is a year with at
+most 7 days of the period, e.g. for a campaign that ends in the first days of
+January. The example contributor is removed, so the contributors must be
+filled in before the metadata pass the checks."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -33,7 +41,7 @@ contributors must be filled in before the metadata pass the checks."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">birdscanR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9038</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9039</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,8 +87,12 @@ a text editor, use <code><a href="editDataPackageMetadata.html">editDataPackageM
 test dataset. With <code>dbExtract</code>, the values that can be derived from the data
 are filled in: campaign ID (<code>&lt;countryCode&gt;_&lt;site name&gt;_&lt;year(s)&gt;</code>), title
 and description (site name and the period of the echo data) and owner (the
-customer of the site). The example contributor is removed, so the
-contributors must be filled in before the metadata pass the checks.</p>
+customer of the site). A country code or country name at the start of the
+site name is left out of the campaign ID and title if it is that of
+<code>countryCode</code> (e.g. <code>LV_Pape</code> gives <code>LV_Pape_2025</code>), and so is a year with at
+most 7 days of the period, e.g. for a campaign that ends in the first days of
+January. The example contributor is removed, so the contributors must be
+filled in before the metadata pass the checks.</p>
     </div>
 
     <div class="section level2">
@@ -161,7 +173,7 @@ is <code>FALSE</code>.</p></dd>
 <span class="r-in"><span>  countryCode <span class="op">=</span> <span class="st">"CH"</span>,</span></span>
 <span class="r-in"><span>  overwrite   <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Fill in the contributors in /tmp/RtmpuS0C5o/CH_Sempach_2024_metadata.yaml and check the other values.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Fill in the contributors in /tmp/Rtmp3pGbT0/CH_Sempach_2024_metadata.yaml and check the other values.</span>
 <span class="r-in"><span><span class="co"># Fill in the contributors, then check the file</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="checkDataPackageMetadata.html">checkDataPackageMetadata</a></span><span class="op">(</span><span class="va">metadataFile</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> The data package metadata are not valid:</span>

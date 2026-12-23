@@ -266,6 +266,30 @@
   and new versions of records now keep the funding of a Zenodo record.
   Before, funders without an award were lost, and records with an award
   that is not in Zenodo’s own list could not be updated.
+- Bug fix:
+  [`mergeVisibilityAndManualBlindTimes()`](https://birdscancommunity.github.io/birdscanR/reference/mergeVisibilityAndManualBlindTimes.md)
+  gave the whole first blind time of a protocol the type
+  `protocolChange`, instead of only its block time (60 s), when that
+  blind time was longer than 65 seconds and the protocol was not in
+  `protocolData` (e.g. filtered out by pulse type). Manual blind times
+  could then not replace the rest of it.
+- Improved functionality: uploads to and downloads from Zenodo are tried
+  again (up to 3 times) when the connection is lost or Zenodo is briefly
+  not available.
+  [`uploadDataPackageToZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/uploadDataPackageToZenodo.md)
+  has a new argument `resume` to finish the draft of an interrupted
+  upload, without uploading files again that are already in it.
+  [`readDataPackageFromZenodo()`](https://birdscancommunity.github.io/birdscanR/reference/readDataPackageFromZenodo.md)
+  checks the checksum of each downloaded file, and an interrupted
+  download no longer leaves a partial file or removes an existing one.
+- Improved functionality:
+  [`createDataPackageMetadataTemplate()`](https://birdscancommunity.github.io/birdscanR/reference/createDataPackageMetadataTemplate.md)
+  and
+  [`editDataPackageMetadata()`](https://birdscancommunity.github.io/birdscanR/reference/editDataPackageMetadata.md)
+  no longer repeat the country in the suggested campaign ID and title
+  when the site name starts with it (e.g. `LV_Pape_2025` instead of
+  `LV_LVPape_2025`), and leave out a year with at most 7 days of the
+  campaign (e.g. `2024` instead of `2024-2025`).
 
 ## birdscanR 0.3.0
 

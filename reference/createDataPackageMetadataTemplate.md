@@ -18,7 +18,11 @@ Sempach test dataset. With `dbExtract`, the values that can be derived
 from the data are filled in: campaign ID
 (`<countryCode>_<site name>_<year(s)>`), title and description (site
 name and the period of the echo data) and owner (the customer of the
-site). The example contributor is removed, so the contributors must be
+site). A country code or country name at the start of the site name is
+left out of the campaign ID and title if it is that of `countryCode`
+(e.g. `LV_Pape` gives `LV_Pape_2025`), and so is a year with at most 7
+days of the period, e.g. for a campaign that ends in the first days of
+January. The example contributor is removed, so the contributors must be
 filled in before the metadata pass the checks.
 
 ## Usage
@@ -98,7 +102,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmpuS0C5o/CH_Sempach_2024_metadata.yaml and check the other values.
+#> Fill in the contributors in /tmp/Rtmp3pGbT0/CH_Sempach_2024_metadata.yaml and check the other values.
 # Fill in the contributors, then check the file
 checkDataPackageMetadata(metadataFile)
 #> The data package metadata are not valid:

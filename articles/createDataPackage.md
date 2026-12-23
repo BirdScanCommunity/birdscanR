@@ -291,7 +291,7 @@ createDataPackageMetadataTemplate(
   countryCode = "CH",
   overwrite   = TRUE
 )
-#> Fill in the contributors in /tmp/RtmpLJk9oF/CH_Sempach_2024_metadata_filled.yaml and check the other values.
+#> Fill in the contributors in /tmp/RtmpkyyIw2/CH_Sempach_2024_metadata_filled.yaml and check the other values.
 str(yaml::read_yaml(filledMetadataFile)[c("campaignID", "title", "owner")])
 #> List of 3
 #>  $ campaignID: chr "CH_Sempach_2024"
@@ -580,7 +580,7 @@ dataPackage$bibliographicCitation
 str(dataPackage$`mr1dp:provenance`)
 #> List of 8
 #>  $ database            : chr "CH_Sempach_2024_SEP24_25"
-#>  $ birdscanR           : chr "0.3.0.9038"
+#>  $ birdscanR           : chr "0.3.0.9039"
 #>  $ radarType           : chr "BirdScanMR1"
 #>  $ radarSerialNo       : int 220
 #>  $ radarTimeZone       : chr "Etc/GMT0"
@@ -734,6 +734,18 @@ draft$doi
 | Related works | `relatedIdentifiers` |
 | Locations, dates | site coordinates, and the period of the data (`Collected`) |
 | Communities | the BirdScan MR1 community (`birdscanmr1community`) |
+
+If the connection is lost or Zenodo is briefly not available, the
+function tries again up to 3 times. If the upload still fails, a partly
+filled draft is left on Zenodo. Finish it with `resume = TRUE`; files
+that were already uploaded are not uploaded again:
+
+``` r
+
+# Finish an interrupted upload
+# =============================================================================
+draft = uploadDataPackageToZenodo(packageDir = packageDir, resume = TRUE)
+```
 
 ### Publish the record
 
@@ -926,7 +938,9 @@ echoData = frictionless::read_resource(dataPackage, "echo_data")
 ```
 
 The files are saved in `outputDirPath`, one folder per Zenodo record,
-and are not downloaded again when you read the same package later. By
+and are not downloaded again when you read the same package later. A
+file is only saved when it is complete; if a download is interrupted,
+run the function again to download the files that are still missing. By
 default, they go to a temporary folder that is removed at the end of the
 R session.
 
