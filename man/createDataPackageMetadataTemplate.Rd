@@ -42,8 +42,12 @@ Without \code{dbExtract}, the template contains example values for the Sempach
 test dataset. With \code{dbExtract}, the values that can be derived from the data
 are filled in: campaign ID (\verb{<countryCode>_<site name>_<year(s)>}), title
 and description (site name and the period of the echo data) and owner (the
-customer of the site). The example contributor is removed, so the
-contributors must be filled in before the metadata pass the checks.
+customer of the site). A country code or country name at the start of the
+site name is left out of the campaign ID and title if it is that of
+\code{countryCode} (e.g. \code{LV_Pape} gives \code{LV_Pape_2025}), and so is a year with at
+most 7 days of the period, e.g. for a campaign that ends in the first days of
+January. The example contributor is removed, so the contributors must be
+filled in before the metadata pass the checks.
 }
 \examples{
 # Write the metadata template

@@ -48,6 +48,45 @@
   token
 }
 
+#' Perform a request to Zenodo, and try again after passing errors
+#' @description Passing errors are 'too many requests' (429), and for requests
+#' that can safely be repeated (GET, PUT) also connection failures and server
+#' errors (500, 502, 503, 504). Other requests are not repeated after these
+#' errors, because Zenodo may have carried them out already (e.g. created a
+#' record). Between the tries, the time asked for by Zenodo (`Retry-After`) or
+#' else an increasing time is waited.
+#' @param req httr2 request
+#' @param path path to save the response body to, or NULL
+#' @param waits seconds to wait before each new try
+#' @param maxWait if Zenodo asks to wait longer (seconds), do not try again
+#' @return httr2 response
+#' @noRd
+.zenodoPerform = function(req, path = NULL, waits = c(2, 10, 30), maxWait = 300) {
+  repeatable = (req$method %||% "GET") %in% c("GET", "PUT")
+  for (i in seq_len(length(waits) + 1)) {
+    result = tryCatch(httr2::req_perform(req, path = path), httr2_error = function(e) e)
+    if (!inherits(result, "error")) {
+      return(result)
+    }
+    status = if (inherits(result, "httr2_http")) result$status else NA
+    passing = identical(as.integer(status), 429L) ||
+      (repeatable && (inherits(result, "httr2_failure") || status %in% c(500, 502, 503, 504)))
+    wait = if (i <= length(waits)) waits[i] else Inf
+    retryAfter = if (!is.na(status)) httr2::resp_retry_after(result$resp) else NA
+    if (!is.na(retryAfter)) wait = max(wait, retryAfter)
+    if (!passing || wait > maxWait) stop(result)
+    message(paste0(
+      "Zenodo request failed (", if (is.na(status)) "no connection" else paste("HTTP", status),
+      "); trying again in ", ceiling(wait), " s (", i, " of ", length(waits), ")."
+    ))
+    .zenodoWait(wait)
+  }
+}
+
+#' Wait before a new try (separate function, so tests do not have to wait)
+#' @noRd
+.zenodoWait = function(seconds) Sys.sleep(seconds)
+
 #' Send a request to the Zenodo REST API
 #' @param url request URL
 #' @param token Zenodo personal access token, or NULL for anonymous requests
@@ -67,7 +106,7 @@
   if (!is.null(json)) req = httr2::req_body_json(req, json, auto_unbox = TRUE, null = "null", digits = NA)
   if (!is.null(file)) req = httr2::req_body_file(req, file, type = "application/octet-stream")
   req = httr2::req_error(req, body = function(resp) .zenodoErrorMessage(resp))
-  resp = httr2::req_perform(req)
+  resp = .zenodoPerform(req)
   if (!httr2::resp_has_body(resp) || length(httr2::resp_body_raw(resp)) == 0) {
     return(list())
   }
@@ -86,17 +125,48 @@
   if (is.character(token) && length(token) == 1 && nzchar(token)) token else NULL
 }
 
+#' MD5 checksum as listed by Zenodo, without the prefix "md5:"
+#' @param checksum checksum, or NULL
+#' @return checksum, or NULL if there is none
+#' @noRd
+.zenodoMd5 = function(checksum) {
+  if (is.null(checksum) || !grepl("^(md5:)?[0-9a-f]{32}$", checksum)) NULL else sub("^md5:", "", checksum)
+}
+
+#' Does a local file exist with this checksum?
+#' @param path local file path
+#' @param checksum checksum as listed by Zenodo, or NULL (gives FALSE)
+#' @return logical
+#' @noRd
+.hasZenodoChecksum = function(path, checksum) {
+  md5 = .zenodoMd5(checksum)
+  !is.null(md5) && file.exists(path) && identical(unname(tools::md5sum(path)), md5)
+}
+
 #' Download a file from Zenodo
+#' @description The file is downloaded under a temporary name in the same
+#' folder, and only gets its own name when it is complete, so an interrupted
+#' download never leaves a partial file and never replaces an existing file.
 #' @param url download URL (`links$self` of a record file)
 #' @param token Zenodo token, or NULL
 #' @param path local file path
+#' @param checksum checksum of the file as listed by Zenodo, or NULL to skip
+#' the check
 #' @noRd
-.zenodoDownload = function(url, token, path) {
+.zenodoDownload = function(url, token, path, checksum = NULL) {
   req = httr2::request(url)
   if (!is.null(token)) req = httr2::req_auth_bearer_token(req, token)
   req = httr2::req_user_agent(req, paste0("birdscanR/", utils::packageVersion("birdscanR")))
   req = httr2::req_error(req, body = function(resp) .zenodoErrorMessage(resp))
-  httr2::req_perform(req, path = path)
+  partPath = paste0(path, ".part")
+  on.exit(unlink(partPath), add = TRUE)
+  .zenodoPerform(req, path = partPath)
+  if (!is.null(.zenodoMd5(checksum)) && !.hasZenodoChecksum(partPath, checksum)) {
+    stop("the downloaded file is incomplete or damaged (its checksum differs from the one on Zenodo). Try again.", call. = FALSE)
+  }
+  if (!file.rename(partPath, path)) {
+    stop(paste0("the downloaded file could not be saved as ", path, ". Is it open in another program?"), call. = FALSE)
+  }
   invisible(path)
 }
 

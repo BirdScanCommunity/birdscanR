@@ -11,7 +11,10 @@
 #'
 #' The files are downloaded to `outputDirPath`, in one folder per Zenodo
 #' record. Files that were already downloaded (same checksum) are not
-#' downloaded again. Each package gets the property `mr1dp:zenodo`, with the
+#' downloaded again. If the connection is lost or Zenodo is briefly not
+#' available, the download is tried again up to 3 times. A file is only saved
+#' when it is complete (same checksum as on Zenodo); after an error, run the
+#' function again to download the files that are still missing. Each package gets the property `mr1dp:zenodo`, with the
 #' DOI, concept DOI, version and the collections (`isPartOf`) of its Zenodo
 #' record. [citeDataPackages()] uses these to cite the data.
 #'
@@ -163,7 +166,7 @@ readDataPackageFromZenodo = function(doi,
   file = Filter(function(f) identical(f$key, "members.csv"), rec$files)[[1]]
   path = tempfile(fileext = ".csv")
   on.exit(unlink(path), add = TRUE)
-  .zenodoDownload(file$links$self, token, path)
+  .zenodoDownload(file$links$self, token, path, checksum = file$checksum)
   utils::read.csv(path, stringsAsFactors = FALSE, encoding = "UTF-8")
 }
 
@@ -246,14 +249,12 @@ readDataPackageFromZenodo = function(doi,
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   for (f in rec$files) {
     path = file.path(dir, f$key)
-    md5 = sub("^md5:", "", f$checksum %||% "")
-    if (!overwrite && file.exists(path) && nzchar(md5) && identical(unname(tools::md5sum(path)), md5)) {
+    if (!overwrite && .hasZenodoChecksum(path, f$checksum)) {
       next
     }
     tryCatch(
-      .zenodoDownload(f$links$self, token, path),
+      .zenodoDownload(f$links$self, token, path, checksum = f$checksum),
       error = function(e) {
-        unlink(path)
         stop(paste0(
           "Download of ", f$key, " from ", rec$doi, " failed: ", conditionMessage(e),
           if (!identical(rec$metadata$access_right, "open")) paste0(" ", .zenodoNoFilesMessage(rec))

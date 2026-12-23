@@ -56,7 +56,10 @@ of each campaign of each owner collection of the community collection.
 
 The files are downloaded to \code{outputDirPath}, in one folder per Zenodo
 record. Files that were already downloaded (same checksum) are not
-downloaded again. Each package gets the property \code{mr1dp:zenodo}, with the
+downloaded again. If the connection is lost or Zenodo is briefly not
+available, the download is tried again up to 3 times. A file is only saved
+when it is complete (same checksum as on Zenodo); after an error, run the
+function again to download the files that are still missing. Each package gets the property \code{mr1dp:zenodo}, with the
 DOI, concept DOI, version and the collections (\code{isPartOf}) of its Zenodo
 record. \code{\link[=citeDataPackages]{citeDataPackages()}} uses these to cite the data.
 

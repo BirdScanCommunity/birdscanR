@@ -44,7 +44,7 @@ test_that("readDataPackageFromZenodo() downloads and reads a package, and reuses
     "GET /api/records/500$" = function(req) record
   )))
   downloads = character(0)
-  local_mocked_bindings(.zenodoDownload = function(url, token, path) {
+  local_mocked_bindings(.zenodoDownload = function(url, token, path, checksum) {
     downloads <<- c(downloads, basename(path))
     file.copy(file.path(sourceDir, basename(path)), path, overwrite = TRUE)
   })
@@ -95,7 +95,7 @@ test_that("readDataPackageFromZenodo() reads collections, merged or as list", {
     "GET /api/records/500$" = function(req) zenodoPackageRecord(501, 500, dir1),
     "GET /api/records/510$" = function(req) zenodoPackageRecord(511, 510, dir2)
   )))
-  local_mocked_bindings(.zenodoDownload = function(url, token, path) {
+  local_mocked_bindings(.zenodoDownload = function(url, token, path, checksum) {
     source = if (grepl("/201/", url)) membersFile else file.path(if (grepl("/501/", url)) dir1 else dir2, basename(path))
     file.copy(source, path, overwrite = TRUE)
   })
@@ -137,7 +137,7 @@ test_that("readDataPackageFromZenodo() skips records under embargo and refuses o
     "GET /api/records/530$" = function(req) other,
     "GET /api/records/540$" = function(req) httr2::response_json(status_code = 404, body = list(message = "Not found"))
   )))
-  local_mocked_bindings(.zenodoDownload = function(url, token, path) file.copy(file.path(sourceDir, basename(path)), path, overwrite = TRUE))
+  local_mocked_bindings(.zenodoDownload = function(url, token, path, checksum) file.copy(file.path(sourceDir, basename(path)), path, overwrite = TRUE))
   outDir = withr::local_tempdir()
 
   expect_error(readDataPackageFromZenodo(520, outputDirPath = outDir, sandbox = TRUE), "under embargo until 2029-09-25.*Birgen Haest")
