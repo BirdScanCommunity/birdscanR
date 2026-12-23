@@ -2,7 +2,7 @@
 % Please edit documentation in R/createTimeRangeForPlot.R
 \name{createTimeRangeForPlot}
 \alias{createTimeRangeForPlot}
-\title{Create  Time Range for Plot}
+\title{Create Time Range for Plot}
 \usage{
 createTimeRangeForPlot(
   startDate = NULL,
@@ -14,7 +14,7 @@ createTimeRangeForPlot(
 \arguments{
 \item{startDate}{Per default, the first element of the input setting \code{timeRangeData}}
 
-\item{endDate}{Per default, the second element of the input setting `timeRangeData``}
+\item{endDate}{Per default, the second element of the input setting \code{timeRangeData}}
 
 \item{periodLength}{Duration in days of each period}
 
@@ -27,14 +27,10 @@ A list of time periods
 Create a list by segmenting the input time range into regular periods for plots.
 }
 \examples{
-\dontrun{
-# Set server, database, and other input settings
-# ===========================================================================
 # Example with seven days time window
 timeRangeData <- c("2024-01-01", "2024-02-15")
-timeRangePlot <- createTimeRangePlot(timeRangeData[1], timeRangeData[2], 7)
+timeRangePlot <- createTimeRangeForPlot(timeRangeData[1], timeRangeData[2], 7)
 print(timeRangePlot)
-}
 
 }
 \seealso{

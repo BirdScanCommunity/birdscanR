@@ -1,6 +1,8 @@
 ## R CMD check results
 
-0 errors | 0 warnings | 0 note
+0 errors | 0 warnings | 1 note
+
+* The note lists URLs on orcid.org (403) and ror.org (429), and the ROR ID in DESCRIPTION. These sites limit automated requests; the links and the ID are valid in a browser.
 
 ## Downstream dependencies
 
@@ -8,6 +10,10 @@ There are currently no downstream dependencies for this package.
 
 ## Changes since last version
 
-*   Made sure '.github' folder is not included in package build
-*   Added functionality: Add the functions 'computeDensity()', 'getBatClassification()', and 'reclassToBats()' 
-*   Made a bug fix: Small bug fix in the 'computeMTR()' function related to variable scope.
+* New functions to create, validate, publish (on Zenodo), read, merge and cite standardised data packages of radar campaigns, and to write vertical profile time series.
+* Functions no longer write to the working directory by default.
+* Several bug fixes; see NEWS.md.
+
+## Notes for the reviewer
+
+* Functions that need a radar database, a Zenodo account or an interactive session have examples in \dontrun{}; the Zenodo functions are tested with mocked responses, so the tests do not use the internet.

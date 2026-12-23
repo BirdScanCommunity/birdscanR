@@ -1,11 +1,11 @@
 ---
-title: "create and read VPTS"
+title: "Create and read vertical profile time series (VPTS)"
 author: Birgen Haest, Baptiste Schmid
 output: rmarkdown::html_vignette
 description: > 
-  Test functionality and interoperability for createVPTS
+  How do I create VPTS CSV files in the ALOFT data format from Birdscan MR1 data, and read them with bioRad?
 vignette: >
-  %\VignetteIndexEntry{Guide to create VPTS csv output files in line with the ALOFT data standard, described [here](https://aloftdata.eu/vpts-csv/)}
+  %\VignetteIndexEntry{Create and read vertical profile time series (VPTS)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

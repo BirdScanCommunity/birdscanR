@@ -20,7 +20,7 @@ computeMTR(
   visibilityData,
   manualBlindTimes = NULL,
   saveBlindTimes = FALSE,
-  blindTimesOutputDir = getwd(),
+  blindTimesOutputDir = NULL,
   blindTimeAsMtrZero = NULL,
   propObsTimeCutoff = 0,
   computePerDayNight = FALSE,
@@ -83,7 +83,7 @@ function \code{\link[=loadManualBlindTimes]{loadManualBlindTimes()}}.}
 a file. Default: False.}
 
 \item{blindTimesOutputDir}{Character string containing the path to save the
-blind times to. Default: 'your-working-directory'}
+blind times to. Required if \code{saveBlindTimes = TRUE}. Default: NULL.}
 
 \item{blindTimeAsMtrZero}{character string vector with the blind time types
 which should be treated as observation time with MTR zero.}
@@ -177,7 +177,7 @@ mtrData = computeMTR(
   visibilityData = dbData$visibilityData,
   manualBlindTimes = cManualBlindTimes,
   saveBlindTimes = FALSE,
-  blindTimesOutputDir = getwd(),
+  blindTimesOutputDir = NULL,
   blindTimeAsMtrZero = NULL,
   propObsTimeCutoff = 0,
   computePerDayNight = FALSE,

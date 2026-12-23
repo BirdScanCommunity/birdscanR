@@ -238,3 +238,18 @@
   })
   if (length(results) == 1) results[[1]] else results
 }
+
+#' Check that a directory is given when the blind times should be saved
+#'
+#' @param saveBlindTimes logical, whether the blind times are saved
+#' @param blindTimesOutputDir directory to save the blind times to
+#' @return `NULL`, invisibly. Stops if the directory is missing.
+#' @noRd
+.checkBlindTimesOutputDir = function(saveBlindTimes, blindTimesOutputDir) {
+  if (isTRUE(saveBlindTimes) && is.null(blindTimesOutputDir)) {
+    stop("Please set 'blindTimesOutputDir' to the directory where the blind times should be saved.",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}

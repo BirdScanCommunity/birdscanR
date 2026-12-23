@@ -40,7 +40,7 @@
 #' @param saveBlindTimes Logical, determines whether to save the blind times to
 #' a file. Default: False.
 #' @param blindTimesOutputDir Character string containing the path to save the
-#' blind times to. Default: 'your-working-directory'
+#' blind times to. Required if `saveBlindTimes = TRUE`. Default: NULL.
 #' @param blindTimeAsMtrZero character string vector with the blind time types
 #' which should be treated as observation time with MTR zero.
 #' @param propObsTimeCutoff numeric between 0 and 1. Time bins with a proportional
@@ -122,7 +122,7 @@
 #'   visibilityData = dbData$visibilityData,
 #'   manualBlindTimes = cManualBlindTimes,
 #'   saveBlindTimes = FALSE,
-#'   blindTimesOutputDir = getwd(),
+#'   blindTimesOutputDir = NULL,
 #'   blindTimeAsMtrZero = NULL,
 #'   propObsTimeCutoff = 0,
 #'   computePerDayNight = FALSE,
@@ -147,7 +147,7 @@ computeDensity = function(dbName,
                           visibilityData,
                           manualBlindTimes = NULL,
                           saveBlindTimes = FALSE,
-                          blindTimesOutputDir = getwd(),
+                          blindTimesOutputDir = NULL,
                           blindTimeAsMtrZero = NULL,
                           propObsTimeCutoff = 0,
                           computePerDayNight = FALSE,
@@ -161,6 +161,11 @@ computeDensity = function(dbName,
   if (!is.null(dataPackage)) {
     return(.runOnDataPackage(computeDensity, match.call(), parent.frame()))
   }
+
+  # Check where the blind times should be saved
+  # =============================================================================
+  .checkBlindTimesOutputDir(saveBlindTimes, blindTimesOutputDir)
+
   # Check whether only one of the options of computePerDayCrepusculeNight and
   #  computePerDayNight has been chosen
   # =============================================================================

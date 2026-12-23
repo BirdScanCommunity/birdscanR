@@ -21,9 +21,11 @@ A named list as returned by \code{\link[=extractDbData]{extractDbData()}}, with 
 }
 }
 \description{
-A complete data extract from a Birdscan MR1 weather radar, as returned by
+A data extract from a Birdscan MR1 weather radar, as returned by
 \code{\link[=extractDbData]{extractDbData()}}. Collected at Sempach, Switzerland (47.13°N, 8.19°E)
-on September 24–25, 2024. Load with:
+on September 24–25, 2024. To keep the package small, the echo data do not
+include the additional echo features listed in \code{rfFeatures}, which
+\code{\link[=extractDbData]{extractDbData()}} can extract with \code{listOfRfFeaturesToExtract}. Load with:
 \code{readRDS(system.file("extdata", "CH_Sempach_2024_SEP24_25_DataExtract.rds", package = "birdscanR"))}
 }
 \examples{
