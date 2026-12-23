@@ -10,7 +10,8 @@ uploadDataPackageToZenodo(
   sandbox = FALSE,
   community = "birdscanmr1community",
   addDoi = TRUE,
-  newVersion = NULL
+  newVersion = NULL,
+  resume = FALSE
 )
 }
 \arguments{
@@ -38,6 +39,12 @@ the local \code{datapackage.json} before the upload.}
 Zenodo record given by the \code{id} (DOI) of the package; if \code{FALSE}, create a
 new record. Default is \code{NULL}: a new version if the package has a Zenodo DOI
 as \code{id}, otherwise a new record.}
+
+\item{resume}{logical. If \code{TRUE}, finish the draft of an earlier upload that
+was interrupted, instead of creating a new draft. The draft is found by the
+DOI that was written as \code{id} in the local \code{datapackage.json}. Files in the
+draft that differ from the package are replaced, and the metadata of the
+draft are overwritten. \code{newVersion} is then ignored. Default is \code{FALSE}.}
 }
 \value{
 A list, invisibly, with \code{id} (Zenodo record ID of the draft), \code{doi}
@@ -83,6 +90,12 @@ replaced, and the related identifiers of the previous version that are not
 in the package (e.g. \code{IsPartOf} links to collections, see
 \code{\link[=addZenodoRelatedIdentifiers]{addZenodoRelatedIdentifiers()}}) are kept. The funding of the previous
 version is kept if the package has no funding.
+
+\strong{Interrupted uploads.} If the connection is lost or Zenodo is briefly not
+available, the upload is tried again up to 3 times. If it still fails, a
+partly filled draft is left on Zenodo. Run the function again with
+\code{resume = TRUE} to finish that draft: files that were already uploaded are
+not uploaded again.
 }
 \examples{
 \dontrun{

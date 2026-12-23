@@ -13,8 +13,12 @@
 #' test dataset. With `dbExtract`, the values that can be derived from the data
 #' are filled in: campaign ID (`<countryCode>_<site name>_<year(s)>`), title
 #' and description (site name and the period of the echo data) and owner (the
-#' customer of the site). The example contributor is removed, so the
-#' contributors must be filled in before the metadata pass the checks.
+#' customer of the site). A country code or country name at the start of the
+#' site name is left out of the campaign ID and title if it is that of
+#' `countryCode` (e.g. `LV_Pape` gives `LV_Pape_2025`), and so is a year with at
+#' most 7 days of the period, e.g. for a campaign that ends in the first days of
+#' January. The example contributor is removed, so the contributors must be
+#' filled in before the metadata pass the checks.
 #' @param filePath Path of the YAML file to write.
 #' @param dbExtract optional. Named list with the database tables extracted by
 #' [extractDbData()] (at least `siteData` and `echoData`), used to fill in the
@@ -134,7 +138,8 @@ checkDataPackageMetadata = function(metadata) {
 .derivedPackageMetadata = function(dbExtract, countryCode) {
   site = dbExtract$siteData[1, , drop = FALSE]
   siteName = if (!is.null(site$siteName) && !is.na(site$siteName)) as.character(site$siteName) else "Unknown site"
-  siteCode = gsub("[^A-Za-z0-9]", "", iconv(siteName, to = "ASCII//TRANSLIT", sub = ""))
+  shortName = .siteNameWithoutCountry(siteName, countryCode)
+  siteCode = gsub("[^A-Za-z0-9]", "", iconv(shortName, to = "ASCII//TRANSLIT", sub = ""))
   timeColumn = if ("time_stamp_targetTZ" %in% names(dbExtract$echoData)) "time_stamp_targetTZ" else NULL
   if (is.null(timeColumn) || nrow(dbExtract$echoData) == 0) {
     stop("'dbExtract$echoData' must contain echoes with 'time_stamp_targetTZ'.")
@@ -142,9 +147,8 @@ checkDataPackageMetadata = function(metadata) {
   timeRange = range(dbExtract$echoData[[timeColumn]], na.rm = TRUE)
   tz = attr(dbExtract$echoData[[timeColumn]], "tzone") %||% ""
   days = format(timeRange, "%Y-%m-%d", tz = tz)
-  years = unique(format(timeRange, "%Y", tz = tz))
-  yearLabel = paste(years, collapse = "-")
-  place = paste0(siteName, if (!is.null(countryCode)) paste0(" (", toupper(countryCode), ")"))
+  yearLabel = .campaignYearLabel(as.Date(days))
+  place = paste0(shortName, if (!is.null(countryCode)) paste0(" (", toupper(countryCode), ")"))
   siteDesc = if (!is.null(site$siteDesc) && !is.na(site$siteDesc) && site$siteDesc != siteName) paste0(" (", site$siteDesc, ")") else ""
   customer = if (!is.null(site$customer) && !is.na(site$customer) && nzchar(site$customer)) as.character(site$customer) else NULL
 
@@ -176,6 +180,48 @@ checkDataPackageMetadata = function(metadata) {
     )
   )
   out
+}
+
+#' Remove the country from the start of a site name
+#' @description Removes the country code (upper case) or the English country
+#' name, followed by a space, underscore, hyphen, comma or colon, e.g.
+#' "LV_Pape" or "Finland Helsinki". Names like "Mexico City" are kept.
+#' @param siteName site name
+#' @param countryCode two-letter country code, or NULL (name returned as is)
+#' @return site name
+#' @noRd
+.siteNameWithoutCountry = function(siteName, countryCode) {
+  if (is.null(countryCode)) {
+    return(siteName)
+  }
+  countryCode = toupper(countryCode)
+  # na.strings: "NA" is the code of Namibia
+  countries = utils::read.csv(
+    system.file("extdata", "dataPackage", "countryNames.csv", package = "birdscanR"),
+    na.strings = character(0)
+  )
+  countryNames = countries$name[countries$countryCode == countryCode]
+  countryNames = countryNames[order(nchar(countryNames), decreasing = TRUE)]
+  separator = "[ _,:-]+"
+  shortName = sub(paste0("^", countryCode, separator), "", siteName)
+  if (length(countryNames) > 0) {
+    shortName = sub(paste0("^(", paste(countryNames, collapse = "|"), ")", separator), "", shortName, ignore.case = TRUE)
+  }
+  if (!grepl("[[:alnum:]]", shortName) || tolower(shortName) == "city") siteName else shortName
+}
+
+#' Year(s) of a campaign, for the campaign ID and title
+#' @description Years with at most `minDays` days of the period are left out,
+#' unless that holds for all years: then the year with most days is used.
+#' @param days first and last date of the period
+#' @param minDays number of days
+#' @return e.g. "2024" or "2024-2025"
+#' @noRd
+.campaignYearLabel = function(days, minDays = 7) {
+  daysPerYear = table(format(seq(days[1], days[2], by = "day"), "%Y"))
+  years = names(daysPerYear)[daysPerYear > minDays]
+  if (length(years) == 0) years = names(daysPerYear)[which.max(daysPerYear)]
+  paste(unique(range(years)), collapse = "-")
 }
 
 #' Replace the value of a top-level key in the lines of a YAML file

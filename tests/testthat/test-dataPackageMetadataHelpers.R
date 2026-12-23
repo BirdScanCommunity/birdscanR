@@ -62,3 +62,38 @@ test_that("checkDataPackageMetadata() checks package and collection metadata", {
   expect_message(checkDataPackageMetadata(collection), "collection metadata are valid")
   expect_error(checkDataPackageMetadata(file.path(tempdir(), "missing.yaml")), "does not exist")
 })
+
+test_that("the country is not repeated in the campaign ID and title", {
+  derive = function(siteName, countryCode) {
+    data = dbData
+    data$siteData$siteName = siteName
+    birdscanR:::.derivedPackageMetadata(data, countryCode)[c("campaignID", "title")]
+  }
+  expect_identical(derive("LV_Pape", "lv"), list(
+    campaignID = "LV_Pape_2024", title = "BirdScan MR1 radar data, Pape (LV), 2024"
+  ))
+  expect_identical(derive("Finland Helsinki", "FI"), list(
+    campaignID = "FI_Helsinki_2024", title = "BirdScan MR1 radar data, Helsinki (FI), 2024"
+  ))
+
+  short = birdscanR:::.siteNameWithoutCountry
+  expect_identical(short("NA_Namibia, Etosha", "NA"), "Etosha")
+  expect_identical(short("United States of America - Ithaca", "US"), "Ithaca")
+  # Only the given country, as a separate word, and never the whole name
+  expect_identical(short("Finland Helsinki", "SE"), "Finland Helsinki")
+  expect_identical(short("Finland Helsinki", NULL), "Finland Helsinki")
+  expect_identical(short("De Haan", "DE"), "De Haan")
+  expect_identical(short("Finlandia", "FI"), "Finlandia")
+  expect_identical(short("Luxembourg", "LU"), "Luxembourg")
+  expect_identical(short("Mexico City", "MX"), "Mexico City")
+})
+
+test_that("a year with only a few days is left out of the campaign ID", {
+  label = function(...) birdscanR:::.campaignYearLabel(as.Date(c(...)))
+  expect_identical(label("2024-03-01", "2024-11-01"), "2024")
+  expect_identical(label("2024-08-01", "2025-01-03"), "2024")
+  expect_identical(label("2024-12-30", "2025-06-01"), "2025")
+  expect_identical(label("2024-08-01", "2025-01-08"), "2024-2025")
+  expect_identical(label("2022-08-01", "2025-03-01"), "2022-2025")
+  expect_identical(label("2024-12-26", "2025-01-02"), "2024")
+})

@@ -134,7 +134,7 @@ test_that("uploadDataPackageToZenodo() reports Zenodo errors with the draft reco
   httr2::local_mocked_responses(mockZenodo(log, failMetadata = TRUE))
   err = expect_error(uploadDataPackageToZenodo(packageDir, token = "test-token", sandbox = TRUE, community = NULL))
   expect_match(conditionMessage(err), "Invalid licence")
-  expect_match(conditionMessage(err), "draft record 123 was created")
+  expect_match(conditionMessage(err), "draft record 123 is not complete.*resume = TRUE")
 })
 
 test_that("uploadDataPackageToZenodo() does not upload without token or with an invalid package", {
@@ -154,4 +154,98 @@ test_that("uploadDataPackageToZenodo() does not upload without token or with an 
     expect_error(uploadDataPackageToZenodo(packageDir, token = "test-token"), "not valid and was not uploaded"),
     "NOT valid"
   )
+})
+
+# Mock of a draft (record 123) that can be finished with resume = TRUE.
+# `state$failOn`: name of the file whose upload fails (HTTP 400)
+mockDraft = function(log, state, packageDir, published = NULL) {
+  draft = function(req) {
+    list(
+      id = 123, submitted = isTRUE(state$submitted), conceptrecid = "122", files = state$files,
+      metadata = list(prereserve_doi = list(doi = "10.5281/zenodo.123")),
+      links = list(bucket = paste0(base, "/api/files/bucket-1"), html = paste0(base, "/deposit/123"))
+    )
+  }
+  mockRouter(log, list(
+    "GET /api/records/122/versions/latest$" = function(req) {
+      if (is.null(published)) httr2::response_json(status_code = 404, body = list(message = "Not found")) else list(id = published)
+    },
+    "GET /api/deposit/depositions/100$" = function(req) {
+      list(id = 100, submitted = TRUE, metadata = list(
+        version = "0.9",
+        related_identifiers = list(list(identifier = "10.5072/zenodo.900", relation = "isPartOf"))
+      ))
+    },
+    "GET /api/records/100$" = function(req) list(metadata = list()),
+    "GET /api/deposit/depositions/123$" = draft,
+    "POST /api/deposit/depositions$" = draft,
+    "DELETE /api/deposit/depositions/123/files/" = function(req) httr2::response(status_code = 204),
+    "PUT /api/files/bucket-1/" = function(req) {
+      name = basename(req$url)
+      if (identical(name, state$failOn)) {
+        return(httr2::response_json(status_code = 400, body = list(message = "Upload failed.")))
+      }
+      state$files[[length(state$files) + 1]] = list(
+        id = name, filename = name, checksum = unname(tools::md5sum(file.path(packageDir, name)))
+      )
+      list(key = name)
+    },
+    "PUT /api/deposit/depositions/123$" = function(req) list(id = 123)
+  ))
+}
+
+test_that("uploadDataPackageToZenodo(resume = TRUE) finishes an interrupted upload", {
+  skip_if_not_installed("httr2")
+  packageDir = writeTestPackage()
+  upload = function(...) uploadDataPackageToZenodo(packageDir, token = "test-token", sandbox = TRUE, community = NULL, ...)
+  state = new.env()
+  state$failOn = "echo_data.csv.gz"
+  httr2::local_mocked_responses(mockDraft(newLog(), state, packageDir))
+  expect_error(upload(), "Upload failed.*draft record 123 is not complete.*resume = TRUE")
+  nUploaded = length(state$files)
+  expect_gt(nUploaded, 0)
+  # Without resume, the draft is not touched
+  httr2::local_mocked_responses(mockRouter(newLog(), list(
+    "GET /versions/latest$" = function(req) httr2::response_json(status_code = 404, body = list(message = "Not found")),
+    "GET /api/deposit/depositions/123$" = function(req) list(id = 123, submitted = FALSE)
+  )))
+  expect_error(upload(), "not published yet.*resume = TRUE")
+
+  # Only the missing files are uploaded; a file that is not in the package is removed
+  state$failOn = NULL
+  state$files[[nUploaded + 1]] = list(id = "x1", filename = "other.csv", checksum = "abc")
+  log = newLog()
+  httr2::local_mocked_responses(mockDraft(log, state, packageDir))
+  expect_message(draft <- upload(resume = TRUE), "Draft completed on Zenodo")
+  calls = requestSummary(log)
+  expect_identical(calls[1:3], c(
+    "GET /api/deposit/depositions/123", "GET /api/records/122/versions/latest",
+    "DELETE /api/deposit/depositions/123/files/x1"
+  ))
+  expect_true("PUT /api/files/bucket-1/echo_data.csv.gz" %in% calls)
+  expect_identical(sum(grepl("bucket-1", calls)), 6L - nUploaded)
+  expect_identical(calls[length(calls)], "PUT /api/deposit/depositions/123")
+  expect_false(any(grepl("^POST", calls)))
+  expect_false(draft$newVersion)
+  expect_identical(draft$doi, "10.5072/zenodo.123")
+
+  # Draft of a new version: the links of the published version are kept
+  log = newLog()
+  httr2::local_mocked_responses(mockDraft(log, state, packageDir, published = 100))
+  draft = suppressMessages(upload(resume = TRUE))
+  expect_true(draft$newVersion)
+  related = log$requests[[length(log$requests)]]$body$metadata$related_identifiers
+  expect_true("10.5072/zenodo.900" %in% vapply(related, function(r) r$identifier, character(1)))
+
+  # A published record is not a draft
+  state$submitted = TRUE
+  expect_error(upload(resume = TRUE), "already published")
+})
+
+test_that("uploadDataPackageToZenodo(resume = TRUE) needs the DOI of the draft", {
+  skip_if_not_installed("httr2")
+  packageDir = writeTestPackage()
+  httr2::local_mocked_responses(function(req) stop("No request expected."))
+  expect_error(uploadDataPackageToZenodo(packageDir, token = "test-token", resume = TRUE), "needs the DOI of the draft")
+  expect_error(uploadDataPackageToZenodo(packageDir, token = "test-token", resume = NA), "'resume' must be")
 })

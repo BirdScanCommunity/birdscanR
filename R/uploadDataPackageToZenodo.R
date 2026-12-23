@@ -36,6 +36,12 @@
 #' in the package (e.g. `IsPartOf` links to collections, see
 #' [addZenodoRelatedIdentifiers()]) are kept. The funding of the previous
 #' version is kept if the package has no funding.
+#'
+#' **Interrupted uploads.** If the connection is lost or Zenodo is briefly not
+#' available, the upload is tried again up to 3 times. If it still fails, a
+#' partly filled draft is left on Zenodo. Run the function again with
+#' `resume = TRUE` to finish that draft: files that were already uploaded are
+#' not uploaded again.
 #' @param packageDir Directory of the data package, i.e. the folder with
 #' `datapackage.json` written by [createDataPackage()].
 #' @param token Zenodo personal access token with the scopes `deposit:write`
@@ -55,6 +61,11 @@
 #' Zenodo record given by the `id` (DOI) of the package; if `FALSE`, create a
 #' new record. Default is `NULL`: a new version if the package has a Zenodo DOI
 #' as `id`, otherwise a new record.
+#' @param resume logical. If `TRUE`, finish the draft of an earlier upload that
+#' was interrupted, instead of creating a new draft. The draft is found by the
+#' DOI that was written as `id` in the local `datapackage.json`. Files in the
+#' draft that differ from the package are replaced, and the metadata of the
+#' draft are overwritten. `newVersion` is then ignored. Default is `FALSE`.
 #'
 #' @return A list, invisibly, with `id` (Zenodo record ID of the draft), `doi`
 #' (reserved DOI), `url` (link to the draft on Zenodo), `files` (names of the
@@ -94,7 +105,8 @@ uploadDataPackageToZenodo = function(packageDir,
                                      sandbox = FALSE,
                                      community = "birdscanmr1community",
                                      addDoi = TRUE,
-                                     newVersion = NULL) {
+                                     newVersion = NULL,
+                                     resume = FALSE) {
   # Input validation
   # ==============================================================================
   .checkHttr2()
@@ -116,6 +128,9 @@ uploadDataPackageToZenodo = function(packageDir,
   }
   if (!is.null(newVersion) && (!is.logical(newVersion) || length(newVersion) != 1 || is.na(newVersion))) {
     stop("'newVersion' must be TRUE, FALSE or NULL.")
+  }
+  if (!is.logical(resume) || length(resume) != 1 || is.na(resume)) {
+    stop("'resume' must be a single logical value (TRUE or FALSE).")
   }
   token = .zenodoToken(token, sandbox)
 
@@ -139,7 +154,10 @@ uploadDataPackageToZenodo = function(packageDir,
   # New record or new version?
   # ==============================================================================
   hasZenodoId = .isZenodoId(package$id)
-  if (is.null(newVersion)) newVersion = hasZenodoId
+  if (resume && !hasZenodoId) {
+    stop("'resume = TRUE' needs the DOI of the draft as 'id' in 'datapackage.json', as written by the interrupted upload.")
+  }
+  if (resume || is.null(newVersion)) newVersion = hasZenodoId
   if (newVersion && !hasZenodoId) {
     stop("'newVersion = TRUE' needs the DOI of the published Zenodo record as 'id' of the data package (set 'id' in the metadata file).")
   }
@@ -150,15 +168,27 @@ uploadDataPackageToZenodo = function(packageDir,
     ))
   }
 
-  # Create the draft: a new record, or a new version of the latest version
+  # Find the draft to finish, and the published version it is based on (if any)
   # ==============================================================================
   baseUrl = .zenodoBaseUrl(sandbox)
+  if (resume) {
+    draftId = .zenodoRecordId(package$id)
+    draftDeposition = .zenodoRequest(paste0(baseUrl, "/api/deposit/depositions/", draftId), token)
+    if (isTRUE(draftDeposition$submitted)) {
+      stop(paste0("Zenodo record ", draftId, " is already published, so there is no draft to finish. Use 'resume = FALSE' to create a new version."))
+    }
+    previousId = .zenodoPublishedVersionId(draftDeposition$conceptrecid, baseUrl, token)
+    newVersion = !is.null(previousId)
+  }
+
+  # Create the draft: a new record, or a new version of the latest version
+  # ==============================================================================
   funding = .zenodoFunding(package$funding, baseUrl, token)
   if (newVersion) {
-    previousId = .zenodoLatestRecordId(package$id, baseUrl, token)
+    if (!resume) previousId = .zenodoLatestRecordId(package$id, baseUrl, token)
     previous = .zenodoRequest(paste0(baseUrl, "/api/deposit/depositions/", previousId), token)
     if (!isTRUE(previous$submitted)) {
-      stop(paste0("Zenodo record ", previousId, " is not published yet; a new version can only be made of a published record. Update the draft on Zenodo instead."))
+      stop(paste0("Zenodo record ", previousId, " is not published yet; a new version can only be made of a published record. Update the draft on Zenodo instead, or use 'resume = TRUE' to finish an interrupted upload."))
     }
     if (identical(previous$metadata$version, package$version)) {
       warning(paste0("The new version has the same version number as the previous one (", package$version, "). Increase 'version' in the metadata file."))
@@ -170,31 +200,31 @@ uploadDataPackageToZenodo = function(packageDir,
         funding$labels = paste(length(funding$funding), "entry(ies) of the previous version kept")
       }
     }
+    previousRelated = previous$metadata$related_identifiers
+  } else {
+    previousRelated = NULL
+  }
+  if (resume) {
+    deposition = draftDeposition
+  } else if (newVersion) {
     response = .zenodoRequest(
       paste0(baseUrl, "/api/deposit/depositions/", previousId, "/actions/newversion"), token,
       method = "POST"
     )
     deposition = .zenodoRequest(response$links$latest_draft, token)
-    previousRelated = previous$metadata$related_identifiers
   } else {
     deposition = .zenodoRequest(
       paste0(baseUrl, "/api/deposit/depositions"), token,
       method = "POST", json = list(metadata = list(prereserve_doi = TRUE))
     )
-    previousRelated = NULL
   }
   depositionUrl = paste0(baseUrl, "/api/deposit/depositions/", deposition$id)
   draftUrl = deposition$links$html %||% paste0(baseUrl, "/deposit/", deposition$id)
-  cleanupHint = paste0(
-    " The draft record ", deposition$id, " was created; continue or delete it on ",
-    draftUrl
-  )
-
   files = c("datapackage.json", resourcePaths)
   doi = .zenodoReservedDoi(deposition$metadata$prereserve_doi$doi, sandbox)
   tryCatch(
     {
-      if (newVersion) {
+      if (newVersion && !resume) {
         # Remove the files copied from the previous version, and reserve a DOI
         # for the new version
         # ======================================================================
@@ -217,9 +247,23 @@ uploadDataPackageToZenodo = function(packageDir,
         .writePackageJson(package, packageJson)
       }
 
+      # Files that are already in the draft; other files in it are removed
+      # ==========================================================================
+      uploaded = character(0)
+      if (resume) {
+        for (f in deposition$files) {
+          if (f$filename %in% basename(files)) {
+            local = file.path(packageDir, files[basename(files) == f$filename])
+            if (.hasZenodoChecksum(local, f$checksum)) uploaded = c(uploaded, f$filename)
+          } else {
+            .zenodoRequest(paste0(depositionUrl, "/files/", f$id), token, method = "DELETE")
+          }
+        }
+      }
+
       # Upload the files
       # ==========================================================================
-      for (f in files) {
+      for (f in files[!basename(files) %in% uploaded]) {
         .zenodoRequest(
           paste0(deposition$links$bucket, "/", utils::URLencode(basename(f))), token,
           method = "PUT", file = file.path(packageDir, f)
@@ -235,12 +279,21 @@ uploadDataPackageToZenodo = function(packageDir,
       if (length(funding$funding) > 0) .setZenodoFunding(deposition$id, funding$funding, baseUrl, token)
     },
     error = function(e) {
-      stop(paste0(conditionMessage(e), cleanupHint), call. = FALSE)
+      canResume = .isZenodoId(package$id) && .zenodoRecordId(package$id) == deposition$id
+      stop(paste0(
+        conditionMessage(e), " The draft record ", deposition$id, " is not complete. ",
+        if (canResume) {
+          "Run uploadDataPackageToZenodo() again with 'resume = TRUE' to finish it, or delete it on "
+        } else {
+          "Delete it before you try again, on "
+        },
+        draftUrl
+      ), call. = FALSE)
     }
   )
 
   message(paste0(
-    if (newVersion) "Draft of a new version created on Zenodo" else "Draft record created on Zenodo",
+    if (resume) "Draft completed on Zenodo" else if (newVersion) "Draft of a new version created on Zenodo" else "Draft record created on Zenodo",
     if (sandbox) " (sandbox)", ": ", draftUrl,
     if (!is.null(doi)) paste0("\nReserved DOI: ", doi),
     if (length(funding$labels) > 0) paste0("\nFunding: ", paste(funding$labels, collapse = "; ")),
@@ -254,6 +307,22 @@ uploadDataPackageToZenodo = function(packageDir,
     files      = basename(files),
     newVersion = newVersion
   ))
+}
+
+#' Get the record ID of the latest published version, from the concept record ID
+#' @param conceptId concept record ID of a draft, or NULL
+#' @return record ID, or NULL if no version is published
+#' @noRd
+.zenodoPublishedVersionId = function(conceptId, baseUrl, token) {
+  if (is.null(conceptId)) {
+    return(NULL)
+  }
+  latest = tryCatch(
+    .zenodoRequest(paste0(baseUrl, "/api/records/", conceptId, "/versions/latest"), token),
+    httr2_http_404 = function(e) NULL,
+    httr2_http_410 = function(e) NULL
+  )
+  latest$id
 }
 
 #' Zenodo licence identifiers of the allowed MR1 data package licences

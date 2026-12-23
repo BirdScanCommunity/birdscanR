@@ -138,17 +138,17 @@ mergeVisibilityAndManualBlindTimes = function(visibilityData,
       } else {
         blockTime = 60
       }
-      blockTime = blockTime + 5 # add 5 seconds to the standard blocktime to avoid unnecessary splitting of the blindtime registered becasue of protocol change
 
-      # If blindTime is longer than 60s, split it after 60s
+      # If blindTime is longer than the block time, split it after the block
+      # time. 5 seconds are added to the block time to avoid unnecessary
+      # splitting of the blindtime registered because of protocol change
       # =====================================================================
       if (difftime(visibilityDataSorted$blind_to_targetTZ[i],
         visibilityDataSorted$blind_from_targetTZ[i],
         units = "secs"
-      ) > blockTime) {
+      ) > blockTime + 5) {
         split = visibilityDataSorted[i, ]
-        visibilityDataSorted$blind_to_targetTZ[i] = visibilityDataSorted$blind_from_targetTZ[i] +
-          protocolData$blockTime[protocolData$protocolID == protocolId]
+        visibilityDataSorted$blind_to_targetTZ[i] = visibilityDataSorted$blind_from_targetTZ[i] + blockTime
         split$blind_from_targetTZ = visibilityDataSorted$blind_to_targetTZ[i]
         visibilityDataSorted = rbind(visibilityDataSorted, split)
       }
