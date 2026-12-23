@@ -22,7 +22,7 @@ createTimeRangeForPlot(
 
 - endDate:
 
-  Per default, the second element of the input setting \`timeRangeData“
+  Per default, the second element of the input setting `timeRangeData`
 
 - periodLength:
 
@@ -49,12 +49,29 @@ Baptiste Schmid, Birgen Haest
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Set server, database, and other input settings
-# ===========================================================================
 # Example with seven days time window
 timeRangeData <- c("2024-01-01", "2024-02-15")
-timeRangePlot <- createTimeRangePlot(timeRangeData[1], timeRangeData[2], 7)
+timeRangePlot <- createTimeRangeForPlot(timeRangeData[1], timeRangeData[2], 7)
 print(timeRangePlot)
-} # }
+#> [[1]]
+#> [1] "2024-01-01" "2024-01-07"
+#> 
+#> [[2]]
+#> [1] "2024-01-08" "2024-01-14"
+#> 
+#> [[3]]
+#> [1] "2024-01-15" "2024-01-21"
+#> 
+#> [[4]]
+#> [1] "2024-01-22" "2024-01-28"
+#> 
+#> [[5]]
+#> [1] "2024-01-29" "2024-02-04"
+#> 
+#> [[6]]
+#> [1] "2024-02-05" "2024-02-11"
+#> 
+#> [[7]]
+#> [1] "2024-02-12" "2024-02-15"
+#> 
 ```

@@ -1,10 +1,12 @@
 # Example Birdscan MR1 data extract from Sempach, Switzerland
 
-A complete data extract from a Birdscan MR1 weather radar, as returned
-by
+A data extract from a Birdscan MR1 weather radar, as returned by
 [`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md).
 Collected at Sempach, Switzerland (47.13°N, 8.19°E) on September 24–25,
-2024. Load with:
+2024. To keep the package small, the echo data do not include the
+additional echo features listed in `rfFeatures`, which
+[`extractDbData()`](https://birdscancommunity.github.io/birdscanR/reference/extractDbData.md)
+can extract with `listOfRfFeaturesToExtract`. Load with:
 `readRDS(system.file("extdata", "CH_Sempach_2024_SEP24_25_DataExtract.rds", package = "birdscanR"))`
 
 ## Format

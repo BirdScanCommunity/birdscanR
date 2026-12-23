@@ -17,10 +17,11 @@
   do I use and cite published data packages? This vignette describes the
   workflow, from the database extract to the Zenodo deposit, and back.
 
-- [create and read
-  VPTS](https://birdscancommunity.github.io/birdscanR/articles/createVPTS.md):
+- [Create and read vertical profile time series
+  (VPTS)](https://birdscancommunity.github.io/birdscanR/articles/createVPTS.md):
 
-  Test functionality and interoperability for createVPTS
+  How do I create VPTS CSV files in the ALOFT data format from Birdscan
+  MR1 data, and read them with bioRad?
 
 - [Guide to extracting specific tables from a Birdscan MR1 SQL
   database](https://birdscancommunity.github.io/birdscanR/articles/extractingSingleTableFromTheSqlDatabase.md):

@@ -11,9 +11,12 @@ bins (with a height resolution of choice) as well as over time periods
 of choice (e.g., 1/2 hour, 1 hour, 1 day, day/night, the full time
 period of observation, and anything in between). Two plotting functions
 are also included to explore the data in the SQL databases and the
-resulting Migration Traffic Rate results. For details on the Migration
-Traffic Rate calculation procedures, see [Schmid et
-al. (2019)](https://doi.org/10.1111/ecog.04025).
+resulting Migration Traffic Rate results. Radar campaigns can also be
+turned into standardised, citable data packages, published on and read
+from [Zenodo](https://zenodo.org), and written as vertical profile time
+series in the [ALOFT data format](https://aloftdata.eu/vpts-csv/). For
+details on the Migration Traffic Rate calculation procedures, see
+[Schmid et al. (2019)](https://doi.org/10.1111/ecog.04025).
 
 To get started, see:
 
@@ -42,8 +45,8 @@ Or the development version from
 
 ``` r
 
-# install.packages("devtools")
-devtools::install_github("BirdScanCommunity/birdscanR")
+# install.packages("pak")
+pak::pak("BirdScanCommunity/birdscanR")
 ```
 
 ## Meta
@@ -194,10 +197,11 @@ devtools::install_github("BirdScanCommunity/birdscanR")
   do I use and cite published data packages? This vignette describes the
   workflow, from the database extract to the Zenodo deposit, and back.
 
-- [create and read
-  VPTS](https://birdscancommunity.github.io/birdscanR/articles/createVPTS.md):
+- [Create and read vertical profile time series
+  (VPTS)](https://birdscancommunity.github.io/birdscanR/articles/createVPTS.md):
 
-  Test functionality and interoperability for createVPTS
+  How do I create VPTS CSV files in the ALOFT data format from Birdscan
+  MR1 data, and read them with bioRad?
 
 - [Guide to extracting specific tables from a Birdscan MR1 SQL
   database](https://birdscancommunity.github.io/birdscanR/articles/extractingSingleTableFromTheSqlDatabase.md):

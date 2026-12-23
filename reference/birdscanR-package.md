@@ -5,15 +5,18 @@ filter, and process them to Migration Traffic Rates (# objects per hour
 and km) or density (# objects per km3) of, for example birds, and
 insects. Object classifications in the 'Birdscan MR1' databases are
 based on the dataset of Haest et al. (2021)
-[doi:10.5281/zenodo.5734960](https://doi.org/10.5281/zenodo.5734960) ).
+[doi:10.5281/zenodo.5734960](https://doi.org/10.5281/zenodo.5734960) .
 Migration Traffic Rates and densities can be calculated separately for
 different height bins (with a height resolution of choice) as well as
 over time periods of choice (e.g., 1/2 hour, 1 hour, 1 day, day/night,
 the full time period of observation, and anything in between). Two
 plotting functions are also included to explore the data in the 'SQL'
-databases and the resulting Migration Traffic Rate results. For details
-on the Migration Traffic Rate calculation procedures, see Schmid et al.
-(2019) [doi:10.1111/ecog.04025](https://doi.org/10.1111/ecog.04025) .
+databases and the resulting Migration Traffic Rate results. Radar
+campaigns can be turned into standardised 'Frictionless' data packages,
+published on and read from 'Zenodo', and vertical profile time series
+can be written in the 'ALOFT' data format. For details on the Migration
+Traffic Rate calculation procedures, see Schmid et al. (2019)
+[doi:10.1111/ecog.04025](https://doi.org/10.1111/ecog.04025) .
 
 ## See also
 

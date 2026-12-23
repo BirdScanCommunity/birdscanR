@@ -1,4 +1,4 @@
-# create and read VPTS
+# Create and read vertical profile time series (VPTS)
 
 ------------------------------------------------------------------------
 
@@ -96,7 +96,7 @@ vptsDir = createVPTS(
 #> 35 echoes above the defined altitude range, thus excldued from the VPTS calculation.
 #> Computing densities in each time-altitude bin..
 #> Computing number of animals (n_dbz,), number of birds with speed and direction values (n)mean flux directon (dd, NOTE: not mean circular direction, but  mean flux direction taking into account individuals' flight speeds), mean flux speeds (ff, NOTE: not mean ground speed of the individual birds but speed flux size taking into account individual's directions), mean u and v components and mtr-weighted average rcs (rcs) of animal movements in each time-altitude bin..
-#> Writing daily VPTS csv files to /tmp/RtmpLyEIvS/vpts..
+#> Writing daily VPTS csv files to /tmp/Rtmp6vmRqt/vpts..
 ```
 
 ------------------------------------------------------------------------
@@ -109,8 +109,6 @@ vpts = read.csv(file.path(vptsDir, "200_vpts_20240924.csv"))
 vpts = as.vpts(vpts)
 #> Warning in validate_vpts(data): Validation issues found: Type validation failed
 #> for radar
-#> Warning in check_multivalue_attributes(data): multiple rcs values found,
-#> storing only first (NA) as the functional attribute.
 ```
 
 ------------------------------------------------------------------------

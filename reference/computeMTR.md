@@ -23,7 +23,7 @@ computeMTR(
   visibilityData,
   manualBlindTimes = NULL,
   saveBlindTimes = FALSE,
-  blindTimesOutputDir = getwd(),
+  blindTimesOutputDir = NULL,
   blindTimeAsMtrZero = NULL,
   propObsTimeCutoff = 0,
   computePerDayNight = FALSE,
@@ -125,7 +125,7 @@ computeMTR(
 - blindTimesOutputDir:
 
   Character string containing the path to save the blind times to.
-  Default: 'your-working-directory'
+  Required if `saveBlindTimes = TRUE`. Default: NULL.
 
 - blindTimeAsMtrZero:
 
@@ -251,7 +251,7 @@ mtrData = computeMTR(
   visibilityData = dbData$visibilityData,
   manualBlindTimes = cManualBlindTimes,
   saveBlindTimes = FALSE,
-  blindTimesOutputDir = getwd(),
+  blindTimesOutputDir = NULL,
   blindTimeAsMtrZero = NULL,
   propObsTimeCutoff = 0,
   computePerDayNight = FALSE,

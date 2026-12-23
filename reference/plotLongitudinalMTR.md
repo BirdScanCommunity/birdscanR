@@ -110,7 +110,7 @@ mtrData = computeMTR(
   echoes                       = dbData$echoData,
   classSelection               = classSelection.mtr,
   altitudeRange                = c(25, 1025),
-  altitudeBinSize              = 50,
+  altitudeBinSize              = 250,
   timeRange                    = timeRangeData,
   timeBinDuration_sec          = 1800,
   timeZone                     = targetTimeZone,
@@ -120,7 +120,7 @@ mtrData = computeMTR(
   visibilityData               = dbData$visibilityData,
   manualBlindTimes             = cManualBlindTimes,
   saveBlindTimes               = FALSE,
-  blindTimesOutputDir          = getwd(),
+  blindTimesOutputDir          = NULL,
   blindTimeAsMtrZero           = NULL,
   propObsTimeCutoff            = 0,
   computePerDayNight           = FALSE,
@@ -148,70 +148,6 @@ plotLongitudinalMTR(
   plotSpread        = TRUE,
   filePath          = tempdir()
 )
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_col()`).
-#> Warning: Removed 8 rows containing missing values or values outside the scale range
-#> (`geom_col()`).
 #> Warning: Removed 1 row containing missing values or values outside the scale range
 #> (`geom_col()`).
 #> Warning: Removed 8 rows containing missing values or values outside the scale range
